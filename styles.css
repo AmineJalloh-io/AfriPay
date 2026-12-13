@@ -5,6 +5,19 @@
 body { background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%); min-height: 100vh; padding: .7rem; display: flex; justify-content: center; align-items: center; touch-action: manipulation; }
 .app-card { max-width: 648px; width: 100%; background: #fff; border-radius: 1.6rem; box-shadow: 0 20px 40px -12px rgba(0, 0, 0, .22); overflow: hidden; }
 
+/* ============================================================ */
+/* DROPDOWN VISIBILITY — GLOBAL FIX                             */
+/* Ensures agent dropdown, others menu, and chat groups open    */
+/* correctly regardless of individual block specificity.        */
+/* ============================================================ */
+.agent-dropdown-list,
+.others-dropdown-menu,
+.chat-groups-menu { display: none; }
+
+.agent-dropdown-list.open,
+.others-dropdown-menu.open,
+.chat-groups-menu.open { display: block !important; }
+
 /* HEADER */
 .live-header { background: linear-gradient(135deg, #0a2b3c 0%, #1c4e6c 100%); padding: .6rem .8rem; color: #fff; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 10; }
 .header-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
