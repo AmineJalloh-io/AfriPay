@@ -1,7 +1,7 @@
 /* =========================================================================
-   AfriPay User App — script.js (Complete)
-   Includes: auth, agent picker, currency, business catalogue (Quick Pay),
-   chat, calls, PayBack, Deliver, and ✅ Quick Pay approval integration.
+   AfriPay User App — script.js (Complete, Ready-to-Use)
+   Includes: Supabase init, Auth, Quick Pay, Local Agent Lock, Submit,
+   Chat modal, Subscribers, Reports
    ========================================================================= */
 
 /* ---------- Supabase ---------- */
@@ -27,15 +27,20 @@ function showToast(msg, type = 'info', dur = 2800) {
 }
 
 /* =========================================================================
-   ✅ QUICK PAY FIX — load approved businesses from `businesses` table
+   ✅ QUICK PAY — load approved businesses + lock local agent on selection
    ========================================================================= */
+const QuickPayCtx = {
+    bizId: null, bizName: null,
+    localAgentId: null, localAgentName: null, localAgentPhone: null
+};
+
 async function loadQuickPayBusinesses() {
     const container = $('businessIconsContainer');
     if (!container) return;
 
     const { data, error } = await supabase
         .from('businesses')
-        .select('id, name, business_name, icon, type, city, country, goods, status, approved, is_active, suspended')
+        .select('id, name, business_name, icon, type, city, country, goods, status, approved, is_active, suspended, local_agent_id, agent_id, mobile_money, contact')
         .order('created_at', { ascending: false });
 
     if (error) {
@@ -44,7 +49,6 @@ async function loadQuickPayBusinesses() {
         return;
     }
 
-    // Only show approved + not suspended businesses
     const active = (data || []).filter(b => {
         const suspended = b.suspended === true || b.is_active === false || String(b.status).toLowerCase() === 'suspended';
         if (suspended) return false;
@@ -75,7 +79,6 @@ async function loadQuickPayBusinesses() {
     });
 }
 
-/* Open a business's goods in the goods modal */
 async function openBusinessGoods(bizId) {
     if (!bizId) return;
     const { data, error } = await supabase.from('businesses').select('*').eq('id', bizId).single();
@@ -94,24 +97,11 @@ async function openBusinessGoods(bizId) {
                     <div style="font-size:.82rem;font-weight:700;color:#1e3b4a;">${esc(g.name || 'Item')}</div>
                     <div style="font-size:.7rem;color:#7f8c8d;">${esc(g.category || '')}${g.quality ? ' · ' + esc(g.quality) : ''}</div>
                 </div>
-                <div style="font-size:.82rem;font-weight:800;color:#2c7da0;">${g.price ? (data.country === 'Sierra Leone' ? 'SLL ' : '') + Number(g.price).toLocaleString() : '—'}</div>
+                <div style="font-size:.82rem;font-weight:800;color:#2c7da0;">${g.price ? Number(g.price).toLocaleString() : '—'}</div>
                 <button class="action-btn" data-gi="${i}" style="background:#2c7da0;color:#fff;height:30px;padding:0 12px;font-size:.75rem;">Buy</button>
             </div>`).join('');
         list.querySelectorAll('[data-gi]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const g = goods[parseInt(btn.dataset.gi)];
-                if (g && g.price) {
-                    const amt = $('amountInput');
-                    if (amt) amt.value = g.price;
-                    const badge = $('orderProductBadgeContainer');
-                    if (badge) {
-                        badge.style.display = 'block';
-                        badge.innerHTML = `📦 Selected: <strong>${esc(g.name)}</strong> — ${Number(g.price).toLocaleString()}`;
-                    }
-                    $('goodsModal').classList.remove('open');
-                    showToast(`Selected ${g.name}`, 'success');
-                }
-            });
+            btn.addEventListener('click', () => selectProductForTransaction(data, goods[parseInt(btn.dataset.gi)]));
         });
     }
     const link = $('businessWebsiteLink');
@@ -122,17 +112,147 @@ async function openBusinessGoods(bizId) {
     $('goodsModal').classList.add('open');
 }
 
-/* Initial load + realtime subscription */
-loadQuickPayBusinesses();
-supabase
-    .channel('quickpay-businesses')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, () => {
-        loadQuickPayBusinesses();
-    })
-    .subscribe();
+/* =========================================================================
+   ✅ LOCK THE LOCAL AGENT when a product is selected
+   ========================================================================= */
+async function selectProductForTransaction(business, product) {
+    if (!business || !product) return;
+
+    const agentRef = business.local_agent_id || business.agent_id || null;
+    let agent = null;
+
+    if (agentRef) {
+        const { data: rows } = await supabase.from('agents').select('*').eq('id', agentRef).limit(1);
+        agent = rows && rows[0];
+    }
+    if (!agent && (business.mobile_money || business.contact)) {
+        const moneyPhone = business.mobile_money || business.contact;
+        const { data: rows } = await supabase.from('agents').select('*').eq('mobile_money', moneyPhone).limit(1);
+        agent = rows && rows[0];
+    }
+    if (!agent && business.city) {
+        const { data: rows } = await supabase.from('agents').select('*')
+            .eq('city', business.city)
+            .eq('country_code', business.country)
+            .limit(1);
+        agent = rows && rows[0];
+    }
+
+    if (!agent) {
+        showToast(`⚠️ No local agent found for ${business.name || business.business_name}. Ask admin to assign one.`, 'warn', 5000);
+        return;
+    }
+
+    QuickPayCtx.bizId = business.id;
+    QuickPayCtx.bizName = business.name || business.business_name || 'Business';
+    QuickPayCtx.localAgentId = agent.id;
+    QuickPayCtx.localAgentName = agent.business_name || agent.businessName || agent.owner_name || 'Agent';
+    QuickPayCtx.localAgentPhone = agent.mobile_money || agent.phone || agent.contact || '';
+
+    if (product.price) {
+        const amt = $('amountInput');
+        if (amt) amt.value = product.price;
+    }
+
+    const agentSelect = $('agentNameSelect');
+    if (agentSelect) {
+        let option = Array.from(agentSelect.options).find(o => o.value === agent.id);
+        if (!option) {
+            option = new Option(QuickPayCtx.localAgentName, agent.id, true, true);
+            agentSelect.add(option);
+        }
+        agentSelect.value = agent.id;
+        agentSelect.disabled = true;
+        agentSelect.style.background = '#eef7ff';
+        agentSelect.style.borderColor = '#2c7da0';
+        agentSelect.style.fontWeight = '700';
+        agentSelect.style.cursor = 'not-allowed';
+    }
+
+    const agentPhone = $('agentPhone');
+    if (agentPhone) { agentPhone.value = QuickPayCtx.localAgentPhone; agentPhone.readOnly = true; }
+    const agentNameHidden = $('agentName');
+    if (agentNameHidden) agentNameHidden.value = QuickPayCtx.localAgentName;
+
+    const laName = $('localAgentName');
+    const laPhone = $('localAgentPhone');
+    const laDetails = $('localAgentDetails');
+    if (laName) laName.textContent = QuickPayCtx.localAgentName;
+    if (laPhone) laPhone.textContent = QuickPayCtx.localAgentPhone;
+    if (laDetails) laDetails.style.display = 'block';
+
+    const lockBadge = $('agentLockBadge');
+    if (lockBadge) lockBadge.style.display = 'inline-flex';
+
+    const badge = $('orderProductBadgeContainer');
+    if (badge) {
+        badge.style.display = 'block';
+        badge.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:#f0f9ff;border:1.5px solid #2c7da0;border-radius:10px;margin-bottom:8px;">
+                <div style="font-size:1.6rem;">${esc(product.icon || '📦')}</div>
+                <div style="flex:1;min-width:0;">
+                    <div style="font-size:.82rem;font-weight:800;color:#0f2b3d;">${esc(product.name || 'Item')}</div>
+                    <div style="font-size:.7rem;color:#2c7da0;">🏢 ${esc(QuickPayCtx.bizName)} · 🔒 Agent: ${esc(QuickPayCtx.localAgentName)}</div>
+                    <div style="font-size:.7rem;color:#7f8c8d;">📞 ${esc(QuickPayCtx.localAgentPhone)}</div>
+                </div>
+                <div style="font-size:.9rem;font-weight:800;color:#1c6e3f;">${product.price ? Number(product.price).toLocaleString() : '—'}</div>
+                <button id="clearProductSelectionBtn" style="background:#e74c3c;color:#fff;border:none;border-radius:50%;width:26px;height:26px;cursor:pointer;font-size:.85rem;">✕</button>
+            </div>`;
+        $('clearProductSelectionBtn')?.addEventListener('click', clearProductSelection);
+    }
+
+    $('goodsModal').classList.remove('open');
+    showToast(`✅ ${product.name} selected — routed to local agent ${QuickPayCtx.localAgentName}`, 'success', 3600);
+}
+
+function clearProductSelection() {
+    QuickPayCtx.bizId = null;
+    QuickPayCtx.bizName = null;
+    QuickPayCtx.localAgentId = null;
+    QuickPayCtx.localAgentName = null;
+    QuickPayCtx.localAgentPhone = null;
+
+    const badge = $('orderProductBadgeContainer');
+    if (badge) { badge.style.display = 'none'; badge.innerHTML = ''; }
+
+    const agentSelect = $('agentNameSelect');
+    if (agentSelect) {
+        agentSelect.disabled = false;
+        agentSelect.style.background = '';
+        agentSelect.style.borderColor = '';
+        agentSelect.style.fontWeight = '';
+        agentSelect.style.cursor = '';
+        agentSelect.value = '';
+    }
+    const agentPhone = $('agentPhone'); if (agentPhone) agentPhone.value = '';
+    const agentNameHidden = $('agentName'); if (agentNameHidden) agentNameHidden.value = '';
+    const amt = $('amountInput'); if (amt) amt.value = '';
+
+    const laDetails = $('localAgentDetails'); if (laDetails) laDetails.style.display = 'none';
+    const lockBadge = $('agentLockBadge'); if (lockBadge) lockBadge.style.display = 'none';
+
+    showToast('Product selection cleared — agent unlocked', 'info', 2400);
+}
+
+function populateAgentSelect(agents) {
+    const sel = $('agentNameSelect');
+    if (!sel) return;
+
+    if (QuickPayCtx.localAgentId) {
+        if (!Array.from(sel.options).some(o => o.value === QuickPayCtx.localAgentId)) {
+            sel.add(new Option(QuickPayCtx.localAgentName, QuickPayCtx.localAgentId, true, true));
+        }
+        sel.value = QuickPayCtx.localAgentId;
+        sel.disabled = true;
+        return;
+    }
+
+    sel.innerHTML = '<option value="">-- Select Agent --</option>' +
+        (agents || []).map(a => `<option value="${esc(a.id)}">${esc(a.business_name || a.owner_name || 'Agent')}</option>`).join('');
+}
 
 /* =========================================================================
-   ✅ QUICK PAY FIX — submit business from the Add Biz modal → pending_items
+   ✅ SUBMIT BUSINESS → pending_items
    ========================================================================= */
 async function submitAddBusiness() {
     const name = ($('bizName')?.value || '').trim();
@@ -155,7 +275,6 @@ async function submitAddBusiness() {
         return;
     }
 
-    // Collect goods from image grid (populated by bizImageInput handler)
     const goods = Array.isArray(window.__bizDraftGoods) ? window.__bizDraftGoods.slice() : [];
 
     const payload = {
@@ -181,25 +300,26 @@ async function submitAddBusiness() {
     showToast('✅ Business submitted for approval', 'success', 3600);
     setTimeout(() => { $('addBizModal')?.classList.remove('open'); }, 1200);
 }
-
-/* Wire the submit button */
 on('submitAddBizBtn', 'click', submitAddBusiness);
 
 /* =========================================================================
-   AUTH / REGISTER / LOGIN
+   AUTH
    ========================================================================= */
 function refreshAuthUI() {
     const welcome = $('welcomeSection');
     const btns = $('authButtons');
+    const formContainer = $('mainFormContainer');
     if (CURRENT_USER) {
         if (welcome) welcome.style.display = 'block';
         if (btns) btns.style.display = 'none';
+        if (formContainer) formContainer.style.display = 'block';
         const n = $('loggedUserName'); if (n) n.textContent = CURRENT_USER.name || 'User';
         const av = $('userAvatarEmoji');
         if (av) av.textContent = CURRENT_USER.avatar_emoji || '👤';
     } else {
         if (welcome) welcome.style.display = 'none';
         if (btns) btns.style.display = 'flex';
+        if (formContainer) formContainer.style.display = 'none';
     }
 }
 refreshAuthUI();
@@ -231,18 +351,29 @@ on('doLoginBtn', 'click', async () => {
     showToast(`Welcome back, ${CURRENT_USER.name}`, 'success');
 });
 
-/* =========================================================================
-   MODAL CLOSE HELPERS
-   ========================================================================= */
-document.querySelectorAll('.modal').forEach(m => {
-    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
-});
-document.querySelectorAll('.close-modal').forEach(b => {
-    b.addEventListener('click', () => b.closest('.modal')?.classList.remove('open'));
+on('doRegisterBtn', 'click', async () => {
+    const name = ($('regName')?.value || '').trim();
+    const phone = ($('regPhone')?.value || '').trim();
+    if (!name || !phone) { showToast('Name and phone required', 'warn'); return; }
+    const { data, error } = await supabase.from('users').insert({
+        name, phone,
+        address: ($('regAddress')?.value || '').trim() || null,
+        city: ($('regCitySelect')?.value || $('regCityOther')?.value || '').trim() || null,
+        country: $('regCountry')?.value || null,
+        nin: ($('regNin')?.value || '').trim() || null,
+        id_number: ($('regIdNumber')?.value || '').trim() || null,
+        created_at: new Date().toISOString()
+    }).select();
+    if (error) { showToast('Register failed: ' + error.message, 'error'); return; }
+    CURRENT_USER = data && data[0];
+    try { localStorage.setItem('afripay_user', JSON.stringify(CURRENT_USER)); } catch (_) {}
+    refreshAuthUI();
+    $('registerModal')?.classList.remove('open');
+    showToast('✅ Registered!', 'success');
 });
 
 /* =========================================================================
-   ADD BIZ MODAL — wire up (already-present HTML)
+   ADD BIZ MODAL — draft goods grid
    ========================================================================= */
 on('addBizBtn', 'click', () => {
     window.__bizDraftGoods = [];
@@ -250,6 +381,8 @@ on('addBizBtn', 'click', () => {
     const count = $('bizImageCount'); if (count) count.textContent = '0 / 10';
     $('addBizModal')?.classList.add('open');
 });
+
+on('bizAddImageBtn', 'click', () => $('bizImageInput')?.click());
 
 on('bizImageInput', 'change', async e => {
     const file = e.target.files && e.target.files[0];
@@ -266,6 +399,11 @@ on('bizImageInput', 'change', async e => {
     };
     reader.readAsDataURL(file);
     e.target.value = '';
+});
+
+on('bizClearImagesBtn', 'click', () => {
+    window.__bizDraftGoods = [];
+    renderBizDraftGrid();
 });
 
 function renderBizDraftGrid() {
@@ -294,7 +432,7 @@ function renderBizDraftGrid() {
 }
 
 /* =========================================================================
-   CHAT — toggle modal, send, poll messages
+   CHAT MODAL
    ========================================================================= */
 on('chatToggleBtn', 'click', () => {
     $('chatWindow')?.classList.add('open');
@@ -302,6 +440,10 @@ on('chatToggleBtn', 'click', () => {
     loadChatMessages();
 });
 on('chatCloseBtn', 'click', () => {
+    $('chatWindow')?.classList.remove('open');
+    $('chatBackdrop')?.classList.remove('show');
+});
+on('chatBackdrop', 'click', () => {
     $('chatWindow')?.classList.remove('open');
     $('chatBackdrop')?.classList.remove('show');
 });
@@ -338,8 +480,9 @@ async function sendChatMessage() {
 }
 
 /* =========================================================================
-   MISC — currency converter, subscriber, report, map, etc. (minimal wiring)
+   SUBSCRIBER / REPORT / MISC
    ========================================================================= */
+on('subscribeBtn', 'click', () => $('subscribeModal')?.classList.add('open'));
 on('submitSubscribeBtn', 'click', async () => {
     const email = $('subEmail')?.value.trim();
     if (!email) return;
@@ -348,6 +491,7 @@ on('submitSubscribeBtn', 'click', async () => {
     showToast('Subscribed!', 'success');
 });
 
+on('reportAppBtn', 'click', () => $('reportModal')?.classList.add('open'));
 on('submitReportBtn', 'click', async () => {
     const name = $('reportName')?.value.trim();
     const phone = $('reportPhone')?.value.trim();
@@ -361,12 +505,25 @@ on('submitReportBtn', 'click', async () => {
     showToast('Report submitted', 'success');
 });
 
-on('submitReportBtn', 'click', () => {});
-on('reportAppBtn', 'click', () => $('reportModal')?.classList.add('open'));
+/* Close-modal helpers */
+document.querySelectorAll('.modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+document.querySelectorAll('.close-modal').forEach(b => {
+    b.addEventListener('click', () => b.closest('.modal')?.classList.remove('open'));
+});
 
-/* Initial data */
+/* =========================================================================
+   REALTIME + INIT
+   ========================================================================= */
+supabase
+    .channel('quickpay-businesses')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'businesses' }, () => {
+        loadQuickPayBusinesses();
+    })
+    .subscribe();
+
 (async function init() {
-    try {
-        await loadQuickPayBusinesses();
-    } catch (e) { console.error('init failed:', e); }
+    try { await loadQuickPayBusinesses(); }
+    catch (e) { console.error('init failed:', e); }
 })();
