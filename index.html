@@ -7,199 +7,6 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230a2b3c'/><text x='50' y='62' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='%23FFD966'>AP</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="styles.css" />
-<style>
-.ussd-modal-details { display: flex; flex-direction: column; gap: 4px; }
-.ussd-modal-row { display: flex; justify-content: space-between; font-size: .82rem; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
-.ussd-modal-label { color: #7f8c8d; }
-.ussd-modal-value { color: #1e3b4a; font-weight: 600; text-align: right; max-width: 62%; word-break: break-word; }
-#mbFourProductShortcut:hover { filter: brightness(0.97); }
-.biz-img-tile:hover { border-color: #2c7da0; }
-.biz-img-tile button:hover { filter: brightness(0.85); }
-
-.header-notif-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.35); color: #fff; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 1.05rem; padding: 0; transition: transform .15s, background .15s; margin-right: 8px; }
-.header-notif-btn.show { display: inline-flex; }
-.header-notif-btn:hover { background: rgba(255,255,255,.25); transform: scale(1.06); }
-.header-notif-btn.pulse { animation: hnb-pulse 1.6s ease-in-out infinite; }
-@keyframes hnb-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,.65); } 50% { box-shadow: 0 0 0 9px rgba(231,76,60,0); } }
-.header-notif-btn .hnb-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; background: #e74c3c; color: #fff; border-radius: 9px; font-size: .62rem; font-weight: 800; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 2px rgba(255,255,255,.95); line-height: 1; }
-.chat-toggle-btn.admin-pulse { animation: chat-admin-pulse 1.6s ease-in-out infinite; }
-@keyframes chat-admin-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,.65); } 50% { box-shadow: 0 0 0 12px rgba(231,76,60,0); } }
-
-.pb-prefill-card { background:#fff7ea; border:1px dashed #e67e22; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
-.pb-prefill-card summary { font-weight:800; color:#b35309; cursor:pointer; outline:none; list-style:none; }
-.pb-prefill-card summary::-webkit-details-marker { display:none; }
-.pb-prefill-card summary::before { content:"▸"; display:inline-block; margin-right:6px; transition:transform .2s; }
-.pb-prefill-card[open] summary::before { transform:rotate(90deg); }
-.pb-prefill-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 10px; margin-top:8px; font-size:.78rem; }
-.pb-prefill-grid .pb-full { grid-column:1 / -1; }
-.pb-row { display:flex; justify-content:space-between; border-bottom:1px dashed #f0dcc2; padding:3px 0; }
-.pb-row .lbl { color:#7f8c8d; }
-.pb-row .val { color:#1e3b4a; font-weight:700; text-align:right; }
-.pb-row.pb-neg .val { color:#c0392b; }
-.pb-row.pb-net { border-top:2px solid #e67e22; border-bottom:none; margin-top:4px; padding-top:6px; }
-.pb-row.pb-net .val { color:#1c6e3f; font-size:.95rem; }
-.pb-charges-title { font-weight:800; color:#2c3e50; margin-top:8px; margin-bottom:2px; font-size:.78rem; }
-.pb-signature { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:.78rem; color:#1e3b4a; }
-.pb-signature input[type="radio"] { transform:scale(1.2); accent-color:#2c7da0; }
-.pb-confirm-para { background:#eef6fb; border-left:4px solid #2c7da0; padding:8px 10px; font-size:.78rem; line-height:1.5; color:#1e3b4a; border-radius:6px; }
-.pb-ussd-box { background:#0f2b3d; color:#ffd966; padding:10px 12px; border-radius:8px; font-family:'Courier New',monospace; font-size:.85rem; word-break:break-all; margin-top:6px; }
-
-.call-modal { z-index: 3000 !important; padding: 0 !important; }
-.call-modal .call-wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: #0a1a24; }
-.call-topbar { padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; color: #fff; background: rgba(0,0,0,.45); font-size: .85rem; }
-.call-status { font-weight: 700; }
-.call-timer { font-family: 'Courier New', monospace; color: #ffd966; font-weight: 700; }
-.call-videos { flex: 1; display: grid; gap: 6px; padding: 6px; overflow: hidden; }
-.call-videos[data-count="1"] { grid-template-columns: 1fr; }
-.call-videos[data-count="2"] { grid-template-columns: 1fr 1fr; }
-.call-videos[data-count="3"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.call-videos[data-count="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.call-videos[data-count="5"], .call-videos[data-count="6"] { grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
-.call-tile { position: relative; background: #12212d; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; min-height: 100px; }
-.call-tile video { width: 100%; height: 100%; object-fit: cover; }
-.call-tile .tile-label { position: absolute; bottom: 8px; left: 8px; background: rgba(0,0,0,.65); color: #fff; padding: 3px 10px; border-radius: 12px; font-size: .7rem; font-weight: 600; }
-.call-controls { padding: 14px; display: flex; justify-content: center; gap: 16px; background: rgba(0,0,0,.45); }
-.call-ctrl { width: 58px; height: 58px; border-radius: 50%; border: none; background: #2c7da0; color: #fff; font-size: 1.5rem; cursor: pointer; transition: filter .15s; }
-.call-ctrl:hover { filter: brightness(1.15); }
-.call-ctrl.end { background: #e74c3c; }
-.call-ctrl.muted { background: #7f8c8d; }
-.call-incoming { z-index: 3100 !important; }
-.incoming-card { background: linear-gradient(135deg,#0a2b3c,#1c4e6c); padding: 26px; border-radius: 18px; text-align: center; color: #fff; min-width: 300px; max-width: 360px; animation: incoming-in .3s ease-out; }
-@keyframes incoming-in { from { transform: scale(.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.incoming-icon { font-size: 3rem; }
-.incoming-name { font-size: 1.2rem; font-weight: 700; margin-top: 8px; }
-.incoming-sub { font-size: .85rem; opacity: .8; margin-bottom: 18px; }
-.incoming-actions { display: flex; gap: 10px; }
-.incoming-btn { flex: 1; padding: 13px; border: none; border-radius: 30px; font-weight: 700; cursor: pointer; font-size: .9rem; }
-.incoming-btn.decline { background: #e74c3c; color: #fff; }
-.incoming-btn.accept { background: #27ae60; color: #fff; }
-.call-btn-inline { background: transparent; border: none; font-size: 1rem; cursor: pointer; padding: 2px 6px; border-radius: 50%; }
-.call-btn-inline:hover { background: rgba(44,125,160,.15); }
-.participant-item { display: flex; align-items: center; padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #e8edf2; gap: 10px; }
-.participant-item:hover { background: #f5f8fa; }
-.participant-item input[type="checkbox"] { accent-color: #2c7da0; transform: scale(1.2); }
-.participant-item .pi-icon { font-size: 1.2rem; }
-.participant-item .pi-name { flex: 1; font-size: .85rem; color: #1e3b4a; font-weight: 600; }
-.participant-item .pi-role { font-size: .68rem; color: #7f8c8d; text-transform: uppercase; }
-
-.chat-member-list .chat-member-item,
-.chat-member-list .chat-member,
-.chat-member-list li { display: flex !important; align-items: center !important; gap: 8px !important; padding: 7px 8px !important; border-radius: 8px; cursor: pointer; border-bottom: 1px solid #eef2f6; }
-.chat-member-list .chat-member-item:hover,
-.chat-member-list .chat-member:hover,
-.chat-member-list li:hover { background: #f1f7fb; }
-.afripay-presence-dot { width: 9px; height: 9px; background: #27ae60; border-radius: 50%; box-shadow: 0 0 0 2px rgba(39,174,96,.25); flex: 0 0 9px; animation: afripay-dot-pulse 2s ease-in-out infinite; }
-@keyframes afripay-dot-pulse { 0%,100% { box-shadow: 0 0 0 2px rgba(39,174,96,.25); } 50% { box-shadow: 0 0 0 5px rgba(39,174,96,.06); } }
-.afripay-presence-avatar { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#0a2b3c,#2c7da0); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .95rem; flex: 0 0 28px; }
-.afripay-presence-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; color: #1e3b4a; font-weight: 600; }
-.afripay-presence-role { font-size: .62rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: .5px; padding: 2px 6px; background: #eef2f6; border-radius: 8px; }
-
-#chatBackdrop { display: none; position: fixed; inset: 0; background: rgba(10, 43, 60, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 940; opacity: 0; transition: opacity .22s ease; }
-#chatBackdrop.show { display: block; opacity: 1; }
-
-.chat-window {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: auto !important;
-  transform: translate(-50%, -50%) scale(.96) !important;
-  width: min(calc(100vw - 20px), 380px) !important;
-  max-width: 380px !important;
-  height: min(calc(100vh - 60px), 640px) !important;
-  max-height: 640px !important;
-  border-radius: 16px !important;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .35), 0 4px 12px rgba(0, 0, 0, .18) !important;
-  z-index: 950 !important;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .22s ease, transform .22s ease;
-  display: flex !important;
-  overflow: hidden !important;
-}
-.chat-window.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1) !important; }
-.chat-window:not(.open) { display: none !important; }
-
-.chat-window .chat-leftbar {
-  flex: 0 0 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  padding: 8px 0 !important;
-  gap: 4px !important;
-  background: linear-gradient(180deg, #0a2b3c 0%, #1c4e6c 100%) !important;
-  border-radius: 16px 0 0 16px !important;
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-.chat-window .chat-leftbar .chat-tool-btn {
-  width: 34px !important;
-  height: 34px !important;
-  min-width: 34px !important;
-  min-height: 34px !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  background: rgba(255,255,255,.12) !important;
-  border: none !important;
-  border-radius: 50% !important;
-  color: #fff !important;
-  font-size: 1rem !important;
-  cursor: pointer !important;
-  transition: background .15s !important;
-  flex-shrink: 0 !important;
-}
-.chat-window .chat-leftbar .chat-tool-btn:hover { background: rgba(255,255,255,.28) !important; }
-.chat-window .chat-leftbar-footer { margin-top: auto !important; padding-top: 8px !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
-.chat-window .chat-main { flex: 1 1 auto !important; min-width: 0 !important; height: 100% !important; display: flex !important; flex-direction: column !important; }
-.chat-window .chat-rightbar { flex: 0 0 140px !important; max-width: 140px !important; min-width: 140px !important; height: 100% !important; }
-@media (max-width: 560px) { .chat-window .chat-rightbar { display: none !important; } }
-.chat-window .chat-nav-actions { display: flex; align-items: center; gap: 6px; }
-.chat-window #chatCloseBtn { width: 30px; height: 30px; border-radius: 50%; background: rgba(231, 76, 60, .12); color: #e74c3c; border: none; font-size: .9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s; flex-shrink: 0; }
-.chat-window #chatCloseBtn:hover { background: rgba(231, 76, 60, .25); }
-@media (max-width: 500px) {
-  .chat-window { width: calc(100vw - 12px) !important; max-width: calc(100vw - 12px) !important; height: calc(100vh - 32px) !important; max-height: calc(100vh - 32px) !important; border-radius: 12px !important; }
-  .chat-window .chat-leftbar { border-radius: 12px 0 0 12px !important; flex: 0 0 42px !important; min-width: 42px !important; max-width: 42px !important; padding: 6px 0 !important; gap: 3px !important; }
-  .chat-window .chat-leftbar .chat-tool-btn { width: 32px !important; height: 32px !important; font-size: .95rem !important; }
-  .chat-window .chat-nav { padding: 6px 4px !important; }
-  .chat-window .chat-input-area { padding: 6px !important; }
-  .chat-window .chat-nav-center .chat-contact { font-size: .72rem !important; }
-}
-@media (max-width: 380px) {
-  .chat-window .chat-leftbar { flex: 0 0 38px !important; min-width: 38px !important; max-width: 38px !important; padding: 4px 0 !important; gap: 2px !important; }
-  .chat-window .chat-leftbar .chat-tool-btn { width: 28px !important; height: 28px !important; font-size: .85rem !important; }
-  .chat-window .chat-nav .chat-nav-center { display: none !important; }
-}
-.chat-toggle-btn { z-index: 900 !important; }
-
-/* ✅ Local agent lock styles */
-#agentNameSelect:disabled {
-  background: #eef7ff !important;
-  border-color: #2c7da0 !important;
-  font-weight: 700 !important;
-  cursor: not-allowed !important;
-  color: #0f2b3d !important;
-  opacity: 1 !important;
-}
-.local-agent-lock-badge {
-  display: inline-flex; align-items: center; gap: 4px;
-  font-size: .62rem; font-weight: 800; color: #fff;
-  background: linear-gradient(135deg, #2c7da0, #1c4e6c);
-  padding: 2px 8px; border-radius: 10px;
-  margin-left: 6px; text-transform: uppercase; letter-spacing: .4px;
-}
-#orderProductBadgeContainer > div { animation: opb-in .25s ease-out; }
-@keyframes opb-in {
-  from { opacity: 0; transform: translateY(-6px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-</style>
 </head>
 <body>
 
@@ -230,12 +37,10 @@
 </button>
 <div class="agent-dropdown-list" id="agentDropdownList"></div>
 </div>
-
-<button type="button" class="header-notif-btn" id="headerAdminBadge" title="Admin messages" aria-label="Admin messages">
+<button type="button" class="header-notif-btn" id="headerAdminBadge" title="Admin messages" aria-label="Admin messages" style="display:none;">
   <span class="hnb-icon">🔔</span>
   <span class="hnb-count" id="headerAdminCount">0</span>
 </button>
-
 <div class="auth-section" id="authSection">
 <div class="auth-buttons" id="authButtons">
 <button class="auth-btn" id="loginBtn" data-i18n="login">Login</button>
@@ -295,7 +100,7 @@
 </div>
 </div>
 <div class="input-group"><label data-i18n="amount">Amount * <span id="amountLimitIndicator" class="collateral-limit-indicator" style="display:none;"></span></label><input type="number" id="amountInput" step="any" required /></div>
-<div class="section-title" data-i18n="agent">👤 AGENT <span id="agentLockBadge" class="local-agent-lock-badge" style="display:none;">🔒 Locked</span></div>
+<div class="section-title" data-i18n="agent">👤 AGENT <span id="agentLockBadge" style="display:none;font-size:.62rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#2c7da0,#1c4e6c);padding:2px 8px;border-radius:10px;margin-left:6px;">🔒 Locked</span></div>
 <div class="input-group">
 <label id="agentNameLabel" data-i18n="agent">Agent *</label>
 <select id="agentNameSelect" class="agent-select"><option value="">-- Select Agent --</option></select>
@@ -436,10 +241,10 @@
 <div class="toast-msg" id="toastMsg"></div>
 <button class="chat-toggle-btn" id="chatToggleBtn">💬<span class="chat-badge" id="chatUnreadBadge">0</span></button>
 
-<div id="chatBackdrop"></div>
+<div id="chatBackdrop" style="display:none;position:fixed;inset:0;background:rgba(10,43,60,.55);z-index:940;"></div>
 
 <div class="chat-window" id="chatWindow">
-  <div class="chat-leftbar" id="chatLeftbar">
+  <div class="chat-leftbar">
     <button type="button" class="chat-tool-btn" id="chatAudioCallBtn" title="Audio call">📞</button>
     <button type="button" class="chat-tool-btn" id="chatVideoCallBtn" title="Video call">🎥</button>
     <button type="button" class="chat-tool-btn" id="chatAudioMsgBtn" title="Audio message">🎙️</button>
@@ -457,12 +262,12 @@
     <div class="chat-nav">
       <img id="chatHeaderLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230a2b3c'/><text x='50' y='62' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='%23FFD966'>AP</text></svg>" alt="AP" />
       <div class="chat-nav-center">
-        <span class="chat-contact" id="chatContact" data-i18n="selectContact">Select a contact</span>
+        <span class="chat-contact" id="chatContact">Select a contact</span>
         <span class="chat-datetime" id="chatDatetime">--</span>
       </div>
       <div class="chat-nav-actions">
         <div class="chat-groups-wrap">
-          <button type="button" class="chat-groups-btn" id="chatGroupsBtn" title="Groups">👥 Groups ▾</button>
+          <button type="button" class="chat-groups-btn" id="chatGroupsBtn">👥 Groups ▾</button>
           <div class="chat-groups-menu" id="chatGroupsMenu">
             <button type="button" data-group="agents">🏢 All Agents</button>
             <button type="button" data-group="users">👤 All Users</button>
@@ -484,7 +289,7 @@
     </div>
   </div>
 
-  <div class="chat-rightbar" id="chatRightbar">
+  <div class="chat-rightbar">
     <div class="chat-rightbar-title">🟢 Online <span id="chatOnlineCount">0</span></div>
     <div id="chatOnlineList" class="chat-member-list"></div>
     <div class="chat-rightbar-title">👥 Members <span id="chatMemberCount">0</span></div>
@@ -535,7 +340,7 @@
 <div class="input-group"><label>🪪 NIN *</label><input type="text" id="regNin" /></div>
 <div class="input-group"><label>📄 ID Number *</label><input type="text" id="regIdNumber" /></div>
 <div class="input-group">
-<label data-i18n="profileAvatar">😊 Profile Avatar</label>
+<label>😊 Profile Avatar</label>
 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
 <span id="regAvatarPreview" style="font-size:2rem;display:inline-block;">👤</span>
 <button type="button" class="action-btn" id="regPickEmojiBtn" style="background:#2c7da0;height:36px;">🎨 Emoji</button>
@@ -578,362 +383,11 @@
 <button type="button" class="action-btn red" id="agentRemoveLogoBtn" style="height:36px;display:none;">🗑️</button>
 </div>
 <input type="file" id="agentBizProfileUpload" accept="image/*" class="hidden-input" />
-<img id="agentBizProfilePreview" class="id-preview" alt="Business Profile Preview" style="width:60px;height:60px;object-fit:cover;border-radius:50%;" />
 </div>
 <div class="collateral-box"><button class="action-btn orange" id="generateCollateralBtn">USSD</button><div id="collateralUssdDisplay" class="ussd-code" style="display:none;"></div><div id="collateralError" class="error-msg"></div></div>
 <div style="text-align:center;margin:6px 0;"><button class="action-btn orange" id="viewAgreementBtn" style="width:100%;">📜 Agreement</button><div style="font-size:.68rem;"><span id="agreementStatusText" style="color:#e74c3c;">Not Signed</span></div></div>
 <div class="input-group"><label>🔐 Provider TX ID *</label><input type="text" id="agentProviderTxId" /><div id="agentProviderTxIdError" class="error-msg"></div></div>
 <div class="action-buttons-row"><button class="action-btn" id="submitAgentRegistrationBtn">Register</button><button class="action-btn close-modal" style="background:#2c7da0;">Close</button></div>
-</div></div>
-
-<div id="agentAuthModal" class="modal">
-<div class="modal-content" style="max-width:400px;">
-<h3 style="margin-bottom:8px;">🔐 Agent Authentication</h3>
-<div class="agent-auth-badge">
-<span class="aab-flag" id="agentAuthFlag">🌍</span>
-<span class="aab-name" id="agentAuthName">Agent</span>
-<span class="aab-initials" id="agentAuthInitials">AG</span>
-</div>
-<div class="agent-auth-subtitle">Enter the 6-character password and 5-digit PIN for this agent to unlock the dashboard.</div>
-<div id="agentAuthError" class="error-msg"></div>
-<div class="input-group"><label>🔑 Password (6 characters) *</label><input type="password" id="agentAuthPassword" maxlength="6" autocomplete="off" placeholder="••••••" /></div>
-<div class="input-group"><label>🔢 5-Digit PIN *</label><input type="password" id="agentAuthPin" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="•••••" style="text-align:center;letter-spacing:6px;font-weight:700;" /></div>
-<div class="action-buttons-row">
-<button type="button" class="action-btn green" id="agentAuthConfirmBtn" style="flex:1;">🔓 Unlock Dashboard</button>
-<button type="button" class="action-btn close-modal" style="background:#95a5a6;flex:1;">Cancel</button>
-</div>
-</div>
-</div>
-
-<div id="editAgentModal" class="modal"><div class="modal-content agent-form" style="max-width:580px;">
-<div class="edit-agent-header">
-  <h3 id="agentDashTitle">🏢 Agent Dashboard</h3>
-  <div class="edit-agent-header-actions">
-    <button type="button" class="deliver-btn" id="openPaybackBtn" style="background:linear-gradient(135deg,#e67e22,#d35400);">💸 PayBack</button>
-    <button type="button" class="deliver-btn" id="openDeliverBtn">🚚 Deliver</button>
-    <button type="button" class="deliver-btn" id="refreshAgentsBtn" style="background:linear-gradient(135deg,#2c7da0,#1c4e6c);">🔄 Refresh</button>
-  </div>
-</div>
-<input type="hidden" id="editAgentId" />
-<div id="agentDashSubtitle" style="font-size:.68rem;color:#7f8c8d;margin-bottom:5px;"></div>
-<div class="dash-tabs">
-<button type="button" class="dash-tab active" data-dash-tab="profile">✏️ Edit</button>
-<button type="button" class="dash-tab" data-dash-tab="agents">🧑‍💼 Agents</button>
-<button type="button" class="dash-tab" data-dash-tab="clients">👥 Clients</button>
-<button type="button" class="dash-tab" data-dash-tab="businesses">🏪 Businesses</button>
-<button type="button" class="dash-tab" data-dash-tab="approvals">✅ Approvals<span class="dash-badge" id="dashPendingBadge" style="display:none;">0</span></button>
-</div>
-<div id="editAgentError" class="error-msg"></div>
-
-<div class="dash-pane active" id="dash-pane-profile">
-<div class="input-group"><label>Business *</label><input type="text" id="editBusinessName" /></div>
-<div class="input-group"><label>Address *</label><input type="text" id="editAddress" /></div>
-<div class="input-group"><label>City *</label><div class="city-input-row"><select id="editCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="editCityOther" /></div></div>
-<div class="input-group"><label>Mobile Money *</label><input type="tel" id="editMobileMoney" /></div>
-<div class="input-group"><label>Password *</label><input type="text" id="editPassword" maxlength="6" /></div>
-<div class="input-group"><label>5-Digit PIN *</label><input type="password" id="editPin" maxlength="5" style="text-align:center;" /></div>
-<div class="input-group">
-<label data-i18n="replaceLogo">🖼️ Replace Agent Logo</label>
-<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-<img id="editAgentLogoPreview" alt="Agent Logo" style="width:48px;height:48px;object-fit:cover;border-radius:50%;border:2px solid #d0dce8;display:none;" />
-<button type="button" class="action-btn blue" id="editAgentUploadLogoBtn" style="height:36px;">📷 Upload Logo</button>
-<button type="button" class="action-btn red" id="editAgentRemoveLogoBtn" style="height:36px;display:none;">🗑️ Remove</button>
-</div>
-<input type="file" id="editLogoImage" accept="image/*" class="hidden-input" />
-</div>
-<div class="action-buttons-row">
-<button class="action-btn" id="saveEditAgentBtn">Save</button>
-<button class="action-btn close-modal" style="background:#2c7da0;">Close</button>
-</div>
-</div>
-
-<div class="dash-pane" id="dash-pane-agents">
-<div class="dash-section">
-<div class="dash-section-title">🧑‍💼 Agents <span class="dash-area-label" id="daAreaLabelAgents"></span></div>
-<div id="dashAgentsList"></div>
-</div>
-</div>
-
-<div class="dash-pane" id="dash-pane-clients">
-<div class="dash-section">
-<div class="dash-section-title">➕ Add Client</div>
-<div class="double-row">
-<div class="input-group"><label>Client Name *</label><input type="text" id="dcName" /></div>
-<div class="input-group"><label>Client Phone *</label><input type="tel" id="dcPhone" /></div>
-</div>
-<div class="input-group"><label>Address</label><input type="text" id="dcAddress" /></div>
-<div class="double-row">
-<div class="input-group"><label>City</label><input type="text" id="dcCity" /></div>
-<div class="input-group"><label>Country</label><select id="dcCountry"></select></div>
-</div>
-<div class="dash-actions">
-<button type="button" class="mini-btn approve" id="dcSubmitClient">💾 Save Client</button>
-</div>
-<div id="dcMsg" class="success-msg"></div>
-</div>
-<div class="dash-section">
-<div class="dash-section-title">👥 My Clients</div>
-<div id="dashClientsList"></div>
-</div>
-</div>
-
-<div class="dash-pane" id="dash-pane-businesses">
-<div class="dash-section">
-<div class="dash-section-title">➕ Add Business</div>
-<div class="double-row">
-<div class="input-group"><label>Business Name *</label><input type="text" id="dbName" /></div>
-<div class="input-group"><label>Icon</label><input type="text" id="dbIcon" maxlength="2" value="🏪" /></div>
-</div>
-<div class="double-row">
-<div class="input-group"><label>Contact Phone *</label><input type="tel" id="dbContact" /></div>
-<div class="input-group"><label>Mobile Money *</label><input type="tel" id="dbMobileMoney" /></div>
-</div>
-<div class="double-row">
-<div class="input-group"><label>Type</label><select id="dbType"><option>Restaurant</option><option>Electronics</option><option>Service</option><option>Retail</option><option>Other</option></select></div>
-<div class="input-group"><label>City *</label><input type="text" id="dbCity" /></div>
-</div>
-<div class="input-group"><label>Country *</label><select id="dbCountry"></select></div>
-<div class="dash-actions">
-<button type="button" class="mini-btn approve" id="dbSubmitBiz">📤 Submit Business</button>
-</div>
-<div id="dbMsg" class="success-msg"></div>
-</div>
-
-<div class="dash-section">
-<div class="dash-section-title">📦 Add Product / Service</div>
-<div class="input-group"><label>Business *</label><select id="dpBusiness"></select></div>
-<div class="double-row">
-<div class="input-group"><label>Name *</label><input type="text" id="dpName" /></div>
-<div class="input-group"><label>Icon</label><input type="text" id="dpIcon" maxlength="2" value="📱" /></div>
-</div>
-<div class="input-group">
-<label>📷 Product Image</label>
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-<img id="dpImagePreview" alt="" style="display:none;width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid #e0e8f0;" />
-<input type="file" id="dpImageUpload" accept="image/*" class="hidden-input" />
-<button type="button" class="mini-btn neutral" id="dpImagePickBtn">📷 Upload Image</button>
-<button type="button" class="mini-btn reject" id="dpImageClearBtn" style="display:none;">🗑️ Remove</button>
-</div>
-</div>
-<div class="double-row">
-<div class="input-group"><label>Price *</label><input type="number" id="dpPrice" step="any" /></div>
-<div class="input-group"><label>Quantity</label><input type="number" id="dpQty" value="1" min="1" /></div>
-</div>
-<div class="double-row">
-<div class="input-group"><label>Kind</label><select id="dpKind"><option value="product">Product</option><option value="service">Service</option></select></div>
-<div class="input-group"><label>Quality</label><select id="dpQuality"><option>Brand new</option><option>Premium</option><option>Fresh</option><option>Standard</option><option>Used</option></select></div>
-</div>
-<div class="dash-actions">
-<button type="button" class="mini-btn approve" id="dpSubmit">📤 Submit</button>
-</div>
-<div id="dpMsg" class="success-msg"></div>
-</div>
-
-<div class="dash-section">
-<div class="dash-section-title">🏪 Businesses <span class="dash-area-label" id="daAreaLabelBiz"></span></div>
-<div id="dashBizList"></div>
-</div>
-</div>
-
-<div class="dash-pane" id="dash-pane-approvals">
-<div class="dash-section">
-<div class="dash-section-title">⏳ Pending Approvals</div>
-<div id="dashPendingList"></div>
-</div>
-</div>
-
-</div></div>
-
-<div id="paybackModal" class="modal">
-  <div class="modal-content" style="max-width:560px;max-height:92vh;overflow-y:auto;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <h3 style="margin:0;color:#0f2b3d;">💸 PayBack</h3>
-      <button type="button" class="action-btn close-modal" style="width:32px;height:32px;padding:0;border-radius:50%;background:#ccc;color:#222;font-size:1rem;">✕</button>
-    </div>
-
-    <details class="pb-prefill-card" id="paybackPrefillBox">
-      <summary>⚡ Pre‑Fill — tap to load latest transaction</summary>
-      <div id="paybackPrefillStatus" style="font-size:.72rem;color:#7f8c8d;margin-top:6px;">Tap the header above to fetch this agent's latest transaction.</div>
-      <div id="paybackPrefillBody" style="display:none;">
-        <div class="pb-prefill-grid">
-          <div class="pb-row"><span class="lbl">Sender</span><span class="val" id="pbSenderName">—</span></div>
-          <div class="pb-row"><span class="lbl">Phone</span><span class="val" id="pbSenderPhone">—</span></div>
-          <div class="pb-row"><span class="lbl">Country</span><span class="val" id="pbSenderCountry">—</span></div>
-          <div class="pb-row"><span class="lbl">Amount sent</span><span class="val" id="pbAmountSent">—</span></div>
-          <div class="pb-row"><span class="lbl">Local agent</span><span class="val" id="pbLocalAgentName">—</span></div>
-          <div class="pb-row"><span class="lbl">Agent phone</span><span class="val" id="pbLocalAgentPhone">—</span></div>
-          <div class="pb-row pb-full"><span class="lbl">Date / time</span><span class="val" id="pbDateTime">—</span></div>
-        </div>
-        <div class="pb-charges-title">💳 Charges removed (net result)</div>
-        <div class="pb-row pb-neg"><span class="lbl">📞 Local Transfer (1%)</span><span class="val" id="pbChargeLocal">0.00</span></div>
-        <div class="pb-row pb-neg"><span class="lbl">🚚 Carrear (3%)</span><span class="val" id="pbChargeCarrear">0.00</span></div>
-        <div class="pb-row pb-neg"><span class="lbl">🛠️ Services (1%)</span><span class="val" id="pbChargeServices">0.00</span></div>
-        <div class="pb-row pb-net"><span class="lbl">✅ Net amount after charges</span><span class="val" id="pbNetAmount">0.00</span></div>
-      </div>
-    </details>
-
-    <div id="paybackError" class="error-msg"></div>
-    <div id="paybackSuccess" class="success-msg"></div>
-
-    <div class="input-group">
-      <label>👤 Recipient Type *</label>
-      <select id="paybackRecipientType">
-        <option value="agent">🏢 Agent</option>
-        <option value="client">👥 Client</option>
-      </select>
-    </div>
-
-    <div class="input-group" id="paybackAgentGroup">
-      <label>🏢 Select Agent *</label>
-      <select id="paybackAgentSelect"></select>
-    </div>
-
-    <div class="input-group" id="paybackClientGroup" style="display:none;">
-      <label>👥 Select Client *</label>
-      <select id="paybackClientSelect"></select>
-    </div>
-
-    <div class="double-row">
-      <div class="input-group">
-        <label>💰 Amount *</label>
-        <input type="number" id="paybackAmount" step="any" placeholder="0.00" />
-      </div>
-      <div class="input-group">
-        <label>🌍 Currency</label>
-        <input type="text" id="paybackCurrency" readonly />
-      </div>
-    </div>
-
-    <div class="input-group">
-      <label>📝 Note / Reason</label>
-      <textarea id="paybackNote" placeholder="Optional note for the recipient..." style="min-height:64px;"></textarea>
-    </div>
-
-    <div class="pb-confirm-para" id="paybackConfirmPara">
-      I confirm that this transaction was done by <strong id="pbConfirmAgentName">Me</strong>
-      (<span id="pbConfirmAgentAddress">—</span>) for the amount of
-      <strong id="pbConfirmAmount">—</strong> and I attach my signature below.
-    </div>
-    <div class="pb-signature">
-      <input type="radio" id="paybackSignatureRadio" name="paybackSignature" />
-      <label for="paybackSignatureRadio">✍️ <strong>Signature</strong> — I authorize this PayBack (radio button acts as my e‑signature)</label>
-    </div>
-
-    <div class="input-group" style="margin-top:10px;">
-      <label>📞 Agent's International USSD (destination <code>+232 73 671 566</code>)</label>
-      <button type="button" class="action-btn green" id="paybackUssdBtn" style="width:100%;height:38px;">📞 Generate USSD (Dial Pad)</button>
-      <div id="paybackUssdBox" class="pb-ussd-box" style="display:none;">—</div>
-      <div id="paybackUssdError" class="error-msg"></div>
-      <div style="font-size:.68rem;color:#7f8c8d;margin-top:4px;">
-        USSD is prefilled with the <strong>80%</strong> that remains after the local agent's <strong>7%</strong> commission, the international agent's <strong>7%</strong>, and a <strong>6%</strong> service retention — i.e. 100% − 7% − 7% − 6% = <strong>80%</strong>.
-      </div>
-    </div>
-
-    <div class="action-buttons-row" style="margin-top:10px;">
-      <button type="button" class="action-btn green" id="paybackSubmitBtn" style="flex:1;">💸 Send PayBack</button>
-      <button type="button" class="action-btn close-modal" style="background:#95a5a6;flex:1;">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<div id="deliverModal" class="modal">
-  <div class="modal-content" style="max-width:620px;">
-    <div class="deliver-header">
-      <h3>🚚 Deliver Transaction</h3>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button type="button" class="deliver-deals-btn" id="deliverDealsBtn">
-          🎁 Deals <span class="deliver-deals-count" id="deliverDealsCount" style="display:none;">0</span>
-        </button>
-        <button type="button" class="action-btn close-modal" style="background:#95a5a6;width:32px;height:32px;padding:0;border-radius:50%;">✕</button>
-      </div>
-    </div>
-    <div class="deliver-deals-menu" id="deliverDealsMenu"></div>
-    <div id="deliverError" class="error-msg"></div>
-    <div id="deliverSuccess" class="success-msg"></div>
-
-    <div class="deliver-section-title">📋 Customer & Receipt Details</div>
-    <div class="double-row">
-      <div class="input-group"><label>Sender Name *</label><input type="text" id="deliverSenderName" /></div>
-      <div class="input-group"><label>Sender Phone *</label><input type="tel" id="deliverSenderPhone" /></div>
-    </div>
-    <div class="double-row">
-      <div class="input-group"><label>Client Name</label><input type="text" id="deliverClientName" /></div>
-      <div class="input-group"><label>Client Phone</label><input type="tel" id="deliverClientPhone" /></div>
-    </div>
-    <div class="double-row">
-      <div class="input-group"><label>Base Amount *</label><input type="number" id="deliverAmount" step="any" /></div>
-      <div class="input-group"><label>Currency</label><input type="text" id="deliverCurrency" readonly /></div>
-    </div>
-    <div class="double-row">
-      <div class="input-group"><label>Local Agent Name</label><input type="text" id="deliverLocalAgentName" readonly /></div>
-      <div class="input-group"><label>Local Agent Phone</label><input type="tel" id="deliverLocalAgentPhone" readonly /></div>
-    </div>
-
-    <div class="deliver-section-title">🌍 International Agent (Destination)</div>
-    <div class="input-group">
-      <label>Select Country *</label>
-      <select id="deliverCountrySelect"></select>
-    </div>
-    <div class="input-group">
-      <label>Generated USSD Code</label>
-      <div class="deliver-ussd-box" id="deliverUssdBox">—</div>
-      <button type="button" class="action-btn green" id="deliverSendUssdBtn" style="margin-top:6px;width:100%;">📞 Send (Dial USSD)</button>
-    </div>
-
-    <div class="deliver-section-title">🔖 In-App Generated</div>
-    <div class="double-row">
-      <div class="input-group"><label>TX ID</label><input type="text" id="deliverTxId" readonly /></div>
-      <div class="input-group"><label>Provider TX ID</label><input type="text" id="deliverProviderTxId" readonly /></div>
-    </div>
-    <div class="input-group"><label>Transfer Code</label><input type="text" id="deliverTransferCode" readonly /></div>
-
-    <div class="deliver-section-title">✍️ Your Own IDs</div>
-    <div class="double-row">
-      <div class="input-group"><label>Your Provider TX ID *</label><input type="text" id="deliverAgentProviderTxId" placeholder="AB123456.1234.X12345" /></div>
-      <div class="input-group"><label>Your Transfer Code *</label><input type="text" id="deliverAgentTransferCode" placeholder="6-14 digits" maxlength="14" /></div>
-    </div>
-
-    <div class="action-buttons-row" style="margin-top:10px;">
-      <button type="button" class="action-btn green" id="deliverSubmitBtn" style="flex:1;">✅ Submit Delivery</button>
-    </div>
-  </div>
-</div>
-
-<div id="deliverReceiptModal" class="modal">
-  <div class="modal-content" style="padding:0;max-width:460px;">
-    <div style="background:linear-gradient(135deg,#0a2b3c,#1c4e6c);padding:16px;color:white;text-align:center;position:relative;">
-      <button id="deliverReceiptCloseXBtn" style="position:absolute;top:6px;right:12px;background:rgba(255,255,255,.15);border:none;color:white;font-size:1.4rem;cursor:pointer;width:30px;height:30px;border-radius:50%;">✕</button>
-      <div style="font-size:1.3rem;font-weight:800;">Afri·Pay</div>
-      <div style="font-size:.68rem;opacity:.8;">DELIVERY RECEIPT</div>
-    </div>
-    <div id="deliverReceiptBody" style="padding:12px 16px;"></div>
-    <div id="deliverReceiptSocial" style="padding:10px 16px;border-top:1px solid #e8edf2;"></div>
-    <div style="padding:10px 16px;border-top:1px solid #e8edf2;text-align:center;">
-      <button class="action-btn close-modal" id="deliverReceiptCloseBtn" style="margin-top:6px;width:100%;">Close</button>
-    </div>
-  </div>
-</div>
-
-<div id="addClientModal" class="modal"><div class="modal-content">
-<h3>➕ Add Client</h3>
-<div id="addClientError" class="error-msg"></div>
-<div class="input-group"><label>Name *</label><input type="text" id="newClientName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="newClientPhone" /></div>
-<div class="input-group"><label>Address</label><input type="text" id="newClientAddress" /></div>
-<div class="input-group"><label>City *</label><select id="newClientCitySelect"><option value="">Select city...</option></select></div>
-<div class="input-group"><label>Country</label><select id="newClientCountrySelect"></select></div>
-<div class="action-buttons-row"><button class="action-btn" id="saveClientBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="editAccountModal" class="modal"><div class="modal-content">
-<h3>✏️ Edit Account</h3>
-<div id="editAccountError" class="error-msg"></div>
-<div class="input-group"><label>Name *</label><input type="text" id="editAccountName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="editAccountPhone" /></div>
-<div class="input-group"><label>Address</label><input type="text" id="editAccountAddress" /></div>
-<div class="input-group"><label>City *</label><div class="city-input-row"><select id="editAccountCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="editAccountCityOther" /></div></div>
-<div class="input-group"><label>Country</label><select id="editAccountCountry"></select></div>
-<div class="action-buttons-row"><button class="action-btn" id="saveEditAccountBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
 </div></div>
 
 <div id="mbFourAgentPicker" class="modal">
@@ -1026,28 +480,6 @@
   </div>
   <input type="file" id="bizImageInput" accept="image/*" class="hidden-input" />
   <div id="bizImageGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;"></div>
-  <div style="font-size:.68rem;color:#7f8c8d;margin-top:6px;">Tap a thumbnail to set its name, price, kind, quality, and delivery — these become the items shoppers see in Quick Pay.</div>
-</div>
-
-<div id="bizPayPanel" class="input-group" style="border-top:1px solid #e8edf2;padding-top:10px;margin-top:8px;background:#f9fbfc;border-radius:8px;padding:10px;">
-  <label style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-    <span>💳 Upload / Activation Fee</span>
-    <span id="bizPayModeBadge" class="cbs-badge" style="background:#2c7da0;color:white;font-size:.68rem;">—</span>
-  </label>
-  <div class="input-group" style="margin-bottom:6px;">
-    <label style="font-size:.72rem;">Amount *</label>
-    <input type="number" id="bizPayAmount" step="any" placeholder="e.g. 10000" />
-  </div>
-  <div style="font-size:.72rem;color:#7f8c8d;margin-bottom:4px;">
-    <span id="bizPayRouteLabel">Enter the amount, then Generate.</span>
-  </div>
-  <div id="bizPayUssdBox" class="ussd-code-box" style="display:none;"></div>
-  <div id="bizPayError" class="error-msg"></div>
-  <div class="action-buttons-row" style="gap:6px;margin-top:6px;">
-    <button type="button" class="action-btn green" id="bizPayGenerateBtn" style="flex:1;height:34px;font-size:.75rem;">🔐 Generate USSD</button>
-    <button type="button" class="action-btn dial" id="bizPayDialBtn" style="flex:1;height:34px;font-size:.75rem;display:none;">📞 Dial USSD</button>
-    <button type="button" class="action-btn" id="bizPayCopyBtn" style="flex:1;height:34px;font-size:.75rem;background:#7f8c8d;display:none;">📋 Copy</button>
-  </div>
 </div>
 
 <div class="action-buttons-row" style="margin-top:8px;">
@@ -1059,24 +491,11 @@
 <div id="editBizAuthModal" class="modal">
   <div class="modal-content" style="max-width:400px;">
     <h3 style="margin-bottom:8px;color:#0f2b3d;">🔐 Verify Business Credentials</h3>
-    <div id="editBizAuthHint" style="font-size:.78rem;color:#7f8c8d;margin-bottom:10px;line-height:1.45;">
-      Enter the credentials for this business to unlock editing.
-    </div>
+    <div id="editBizAuthHint" style="font-size:.78rem;color:#7f8c8d;margin-bottom:10px;line-height:1.45;">Enter the credentials for this business to unlock editing.</div>
     <div id="editBizAuthError" class="error-msg"></div>
-    <div class="input-group">
-      <label>🏢 Business Name *</label>
-      <input type="text" id="editBizAuthName" placeholder="Exact business name" autocomplete="off" />
-    </div>
-    <div class="input-group">
-      <label>📱 Business Phone Number *</label>
-      <input type="tel" id="editBizAuthPhone" placeholder="Mobile money / contact phone" autocomplete="off" />
-    </div>
-    <div class="input-group" id="editBizAuthPinGroup">
-      <label>🔢 5-Digit PIN *</label>
-      <input type="password" id="editBizAuthPin" maxlength="5" inputmode="numeric" autocomplete="off"
-             placeholder="•••••"
-             style="text-align:center;letter-spacing:6px;font-weight:700;" />
-    </div>
+    <div class="input-group"><label>🏢 Business Name *</label><input type="text" id="editBizAuthName" placeholder="Exact business name" autocomplete="off" /></div>
+    <div class="input-group"><label>📱 Business Phone Number *</label><input type="tel" id="editBizAuthPhone" placeholder="Mobile money / contact phone" autocomplete="off" /></div>
+    <div class="input-group"><label>🔢 5-Digit PIN *</label><input type="password" id="editBizAuthPin" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="•••••" style="text-align:center;letter-spacing:6px;font-weight:700;" /></div>
     <div class="action-buttons-row" style="margin-top:10px;">
       <button type="button" class="action-btn green" id="editBizAuthConfirmBtn" style="flex:1;">🔓 Unlock Edit</button>
       <button type="button" class="action-btn" id="editBizAuthCancelBtn" style="background:#95a5a6;flex:1;">Cancel</button>
@@ -1084,47 +503,41 @@
   </div>
 </div>
 
+<div id="addClientModal" class="modal"><div class="modal-content">
+<h3>➕ Add Client</h3>
+<div id="addClientError" class="error-msg"></div>
+<div class="input-group"><label>Name *</label><input type="text" id="newClientName" /></div>
+<div class="input-group"><label>Phone *</label><input type="tel" id="newClientPhone" /></div>
+<div class="input-group"><label>Address</label><input type="text" id="newClientAddress" /></div>
+<div class="input-group"><label>City *</label><select id="newClientCitySelect"><option value="">Select city...</option></select></div>
+<div class="input-group"><label>Country</label><select id="newClientCountrySelect"></select></div>
+<div class="action-buttons-row"><button class="action-btn" id="saveClientBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
+</div></div>
+
+<div id="editAccountModal" class="modal"><div class="modal-content">
+<h3>✏️ Edit Account</h3>
+<div id="editAccountError" class="error-msg"></div>
+<div class="input-group"><label>Name *</label><input type="text" id="editAccountName" /></div>
+<div class="input-group"><label>Phone *</label><input type="tel" id="editAccountPhone" /></div>
+<div class="input-group"><label>Address</label><input type="text" id="editAccountAddress" /></div>
+<div class="input-group"><label>City *</label><div class="city-input-row"><select id="editAccountCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="editAccountCityOther" /></div></div>
+<div class="input-group"><label>Country</label><select id="editAccountCountry"></select></div>
+<div class="action-buttons-row"><button class="action-btn" id="saveEditAccountBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
+</div></div>
+
 <input type="file" id="avatarUploadInput" accept="image/*" class="hidden-input" />
 
-<div id="callModal" class="modal call-modal" style="display:none;">
-  <div class="call-wrap">
-    <div class="call-topbar">
-      <div class="call-status" id="callStatus">Calling...</div>
-      <div class="call-timer" id="callTimer"></div>
+<div id="callModal" class="modal" style="display:none;">
+  <div style="position:fixed;inset:0;display:flex;flex-direction:column;background:#0a1a24;">
+    <div style="padding:12px 18px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:rgba(0,0,0,.45);font-size:.85rem;">
+      <div id="callStatus" style="font-weight:700;">Calling...</div>
+      <div id="callTimer" style="font-family:'Courier New',monospace;color:#ffd966;font-weight:700;"></div>
     </div>
-    <div class="call-videos" id="callVideos"></div>
-    <div class="call-controls">
-      <button class="call-ctrl" id="callMuteBtn" title="Mute">🎤</button>
-      <button class="call-ctrl" id="callCamBtn" title="Camera">📹</button>
-      <button class="call-ctrl end" id="callEndBtn" title="End">📵</button>
-    </div>
-  </div>
-</div>
-
-<div id="incomingCallModal" class="modal call-incoming" style="display:none;">
-  <div class="incoming-card">
-    <div class="incoming-icon" id="incomingIcon">👤</div>
-    <div class="incoming-name" id="incomingName">Someone</div>
-    <div class="incoming-sub" id="incomingSub">Audio call</div>
-    <div class="incoming-actions">
-      <button class="incoming-btn decline" id="incomingDeclineBtn">📵 Decline</button>
-      <button class="incoming-btn accept" id="incomingAcceptBtn">📞 Accept</button>
-    </div>
-  </div>
-</div>
-
-<div id="participantPickerModal" class="modal" style="display:none;">
-  <div class="modal-content" style="max-width:500px;">
-    <h3 style="color:#0f2b3d;margin-bottom:6px;">📞 Start a Call</h3>
-    <div style="font-size:.75rem;color:#7f8c8d;margin-bottom:10px;">
-      Select one or more contacts. Multiple selections start a conference call.
-    </div>
-    <input type="text" id="participantSearch" placeholder="🔍 Search by name or phone..." style="width:100%;padding:9px 14px;border-radius:22px;border:1px solid #d0dce8;margin-bottom:10px;font-size:.85rem;" />
-    <div id="participantList" style="max-height:48vh;overflow-y:auto;border:1px solid #e8edf2;border-radius:10px;"></div>
-    <div class="action-buttons-row" style="margin-top:12px;gap:8px;">
-      <button class="action-btn green" id="startAudioBtn" style="flex:1;">📞 Audio</button>
-      <button class="action-btn blue" id="startVideoBtn" style="flex:1;">🎥 Video</button>
-      <button class="action-btn close-modal" style="background:#95a5a6;">Cancel</button>
+    <div id="callVideos" style="flex:1;display:grid;gap:6px;padding:6px;"></div>
+    <div style="padding:14px;display:flex;justify-content:center;gap:16px;background:rgba(0,0,0,.45);">
+      <button id="callMuteBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#2c7da0;color:#fff;font-size:1.5rem;cursor:pointer;">🎤</button>
+      <button id="callCamBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#2c7da0;color:#fff;font-size:1.5rem;cursor:pointer;">📹</button>
+      <button id="callEndBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#e74c3c;color:#fff;font-size:1.5rem;cursor:pointer;">📵</button>
     </div>
   </div>
 </div>
