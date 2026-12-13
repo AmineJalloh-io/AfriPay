@@ -8,7 +8,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="stylesheet" href="styles.css" />
 <style>
-/* ---- Base app styles ---- */
 .ussd-modal-details { display: flex; flex-direction: column; gap: 4px; }
 .ussd-modal-row { display: flex; justify-content: space-between; font-size: .82rem; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
 .ussd-modal-label { color: #7f8c8d; }
@@ -17,7 +16,6 @@
 .biz-img-tile:hover { border-color: #2c7da0; }
 .biz-img-tile button:hover { filter: brightness(0.85); }
 
-/* ---- Header admin notification badge ---- */
 .header-notif-btn { position: relative; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.15); border: 1.5px solid rgba(255,255,255,.35); color: #fff; cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 1.05rem; padding: 0; transition: transform .15s, background .15s; margin-right: 8px; }
 .header-notif-btn.show { display: inline-flex; }
 .header-notif-btn:hover { background: rgba(255,255,255,.25); transform: scale(1.06); }
@@ -27,7 +25,6 @@
 .chat-toggle-btn.admin-pulse { animation: chat-admin-pulse 1.6s ease-in-out infinite; }
 @keyframes chat-admin-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,.65); } 50% { box-shadow: 0 0 0 12px rgba(231,76,60,0); } }
 
-/* ---- PayBack styles ---- */
 .pb-prefill-card { background:#fff7ea; border:1px dashed #e67e22; border-radius:10px; padding:10px 12px; margin-bottom:10px; }
 .pb-prefill-card summary { font-weight:800; color:#b35309; cursor:pointer; outline:none; list-style:none; }
 .pb-prefill-card summary::-webkit-details-marker { display:none; }
@@ -47,7 +44,6 @@
 .pb-confirm-para { background:#eef6fb; border-left:4px solid #2c7da0; padding:8px 10px; font-size:.78rem; line-height:1.5; color:#1e3b4a; border-radius:6px; }
 .pb-ussd-box { background:#0f2b3d; color:#ffd966; padding:10px 12px; border-radius:8px; font-family:'Courier New',monospace; font-size:.85rem; word-break:break-all; margin-top:6px; }
 
-/* ---- Call UI ---- */
 .call-modal { z-index: 3000 !important; padding: 0 !important; }
 .call-modal .call-wrap { position: fixed; inset: 0; display: flex; flex-direction: column; background: #0a1a24; }
 .call-topbar { padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; color: #fff; background: rgba(0,0,0,.45); font-size: .85rem; }
@@ -86,7 +82,6 @@
 .participant-item .pi-name { flex: 1; font-size: .85rem; color: #1e3b4a; font-weight: 600; }
 .participant-item .pi-role { font-size: .68rem; color: #7f8c8d; text-transform: uppercase; }
 
-/* ---- Presence dots ---- */
 .chat-member-list .chat-member-item,
 .chat-member-list .chat-member,
 .chat-member-list li { display: flex !important; align-items: center !important; gap: 8px !important; padding: 7px 8px !important; border-radius: 8px; cursor: pointer; border-bottom: 1px solid #eef2f6; }
@@ -99,11 +94,9 @@
 .afripay-presence-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .82rem; color: #1e3b4a; font-weight: 600; }
 .afripay-presence-role { font-size: .62rem; color: #7f8c8d; text-transform: uppercase; letter-spacing: .5px; padding: 2px 6px; background: #eef2f6; border-radius: 8px; }
 
-/* ============ CHAT AS MODAL — SIDEBAR RESTORED + WIDTH 50% REDUCED ============ */
 #chatBackdrop { display: none; position: fixed; inset: 0; background: rgba(10, 43, 60, .55); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 940; opacity: 0; transition: opacity .22s ease; }
 #chatBackdrop.show { display: block; opacity: 1; }
 
-/* Narrower modal — ~47% smaller than the previous 720px */
 .chat-window {
   position: fixed !important;
   top: 50% !important;
@@ -127,7 +120,6 @@
 .chat-window.open { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1) !important; }
 .chat-window:not(.open) { display: none !important; }
 
-/* ---- LEFT SIDEBAR — RESTORED, ALWAYS VISIBLE ---- */
 .chat-window .chat-leftbar {
   flex: 0 0 44px !important;
   min-width: 44px !important;
@@ -146,7 +138,6 @@
   visibility: visible !important;
   opacity: 1 !important;
 }
-
 .chat-window .chat-leftbar .chat-tool-btn {
   width: 34px !important;
   height: 34px !important;
@@ -164,81 +155,50 @@
   transition: background .15s !important;
   flex-shrink: 0 !important;
 }
-.chat-window .chat-leftbar .chat-tool-btn:hover {
-  background: rgba(255,255,255,.28) !important;
-}
-
-.chat-window .chat-leftbar-footer {
-  margin-top: auto !important;
-  padding-top: 8px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  gap: 4px !important;
-}
-
-/* ---- MAIN CHAT AREA ---- */
-.chat-window .chat-main {
-  flex: 1 1 auto !important;
-  min-width: 0 !important;
-  height: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
-}
-
-/* ---- RIGHT SIDEBAR — hidden below 560px ---- */
-.chat-window .chat-rightbar {
-  flex: 0 0 140px !important;
-  max-width: 140px !important;
-  min-width: 140px !important;
-  height: 100% !important;
-}
-@media (max-width: 560px) {
-  .chat-window .chat-rightbar { display: none !important; }
-}
-
-/* ---- CHAT NAV ACTIONS ---- */
+.chat-window .chat-leftbar .chat-tool-btn:hover { background: rgba(255,255,255,.28) !important; }
+.chat-window .chat-leftbar-footer { margin-top: auto !important; padding-top: 8px !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
+.chat-window .chat-main { flex: 1 1 auto !important; min-width: 0 !important; height: 100% !important; display: flex !important; flex-direction: column !important; }
+.chat-window .chat-rightbar { flex: 0 0 140px !important; max-width: 140px !important; min-width: 140px !important; height: 100% !important; }
+@media (max-width: 560px) { .chat-window .chat-rightbar { display: none !important; } }
 .chat-window .chat-nav-actions { display: flex; align-items: center; gap: 6px; }
 .chat-window #chatCloseBtn { width: 30px; height: 30px; border-radius: 50%; background: rgba(231, 76, 60, .12); color: #e74c3c; border: none; font-size: .9rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background .15s; flex-shrink: 0; }
 .chat-window #chatCloseBtn:hover { background: rgba(231, 76, 60, .25); }
-
-/* ---- MOBILE — FULL SCREEN ---- */
 @media (max-width: 500px) {
-  .chat-window {
-    width: calc(100vw - 12px) !important;
-    max-width: calc(100vw - 12px) !important;
-    height: calc(100vh - 32px) !important;
-    max-height: calc(100vh - 32px) !important;
-    border-radius: 12px !important;
-  }
-  .chat-window .chat-leftbar {
-    border-radius: 12px 0 0 12px !important;
-    flex: 0 0 42px !important;
-    min-width: 42px !important;
-    max-width: 42px !important;
-    padding: 6px 0 !important;
-    gap: 3px !important;
-  }
-  .chat-window .chat-leftbar .chat-tool-btn {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: .95rem !important;
-  }
+  .chat-window { width: calc(100vw - 12px) !important; max-width: calc(100vw - 12px) !important; height: calc(100vh - 32px) !important; max-height: calc(100vh - 32px) !important; border-radius: 12px !important; }
+  .chat-window .chat-leftbar { border-radius: 12px 0 0 12px !important; flex: 0 0 42px !important; min-width: 42px !important; max-width: 42px !important; padding: 6px 0 !important; gap: 3px !important; }
+  .chat-window .chat-leftbar .chat-tool-btn { width: 32px !important; height: 32px !important; font-size: .95rem !important; }
   .chat-window .chat-nav { padding: 6px 4px !important; }
   .chat-window .chat-input-area { padding: 6px !important; }
   .chat-window .chat-nav-center .chat-contact { font-size: .72rem !important; }
 }
-
-/* ---- ULTRA-SMALL SCREENS ---- */
 @media (max-width: 380px) {
   .chat-window .chat-leftbar { flex: 0 0 38px !important; min-width: 38px !important; max-width: 38px !important; padding: 4px 0 !important; gap: 2px !important; }
   .chat-window .chat-leftbar .chat-tool-btn { width: 28px !important; height: 28px !important; font-size: .85rem !important; }
   .chat-window .chat-nav .chat-nav-center { display: none !important; }
 }
-
-/* Chat toggle button above content but below modal */
 .chat-toggle-btn { z-index: 900 !important; }
-/* ============ END CHAT AS MODAL ============ */
+
+/* ✅ Local agent lock styles */
+#agentNameSelect:disabled {
+  background: #eef7ff !important;
+  border-color: #2c7da0 !important;
+  font-weight: 700 !important;
+  cursor: not-allowed !important;
+  color: #0f2b3d !important;
+  opacity: 1 !important;
+}
+.local-agent-lock-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: .62rem; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #2c7da0, #1c4e6c);
+  padding: 2px 8px; border-radius: 10px;
+  margin-left: 6px; text-transform: uppercase; letter-spacing: .4px;
+}
+#orderProductBadgeContainer > div { animation: opb-in .25s ease-out; }
+@keyframes opb-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 </style>
 </head>
 <body>
@@ -335,7 +295,7 @@
 </div>
 </div>
 <div class="input-group"><label data-i18n="amount">Amount * <span id="amountLimitIndicator" class="collateral-limit-indicator" style="display:none;"></span></label><input type="number" id="amountInput" step="any" required /></div>
-<div class="section-title" data-i18n="agent">👤 AGENT</div>
+<div class="section-title" data-i18n="agent">👤 AGENT <span id="agentLockBadge" class="local-agent-lock-badge" style="display:none;">🔒 Locked</span></div>
 <div class="input-group">
 <label id="agentNameLabel" data-i18n="agent">Agent *</label>
 <select id="agentNameSelect" class="agent-select"><option value="">-- Select Agent --</option></select>
