@@ -6,11 +6,9 @@
 <title>AfriPay | Agent Hub</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230a2b3c'/><text x='50' y='62' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='%23FFD966'>AP</text></svg>">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="stylesheet" href="styles.css?v=20251215" />
+<link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-<div id="bootStatus">🔄 Loading AfriPay...</div>
 
 <div class="app-card" id="appContainer">
 <div class="live-header">
@@ -39,10 +37,14 @@
 </button>
 <div class="agent-dropdown-list" id="agentDropdownList"></div>
 </div>
+<button type="button" class="header-notif-btn" id="headerAdminBadge" title="Admin messages" aria-label="Admin messages" style="display:none;">
+  <span class="hnb-icon">🔔</span>
+  <span class="hnb-count" id="headerAdminCount">0</span>
+</button>
 <div class="auth-section" id="authSection">
 <div class="auth-buttons" id="authButtons">
-<button class="auth-btn" id="loginBtn">Login</button>
-<button class="auth-btn" id="registerBtn">Register</button>
+<button class="auth-btn" id="loginBtn" data-i18n="login">Login</button>
+<button class="auth-btn" id="registerBtn" data-i18n="register">Register</button>
 </div>
 <div id="welcomeSection" style="display:none;">
 <div class="user-welcome">
@@ -52,21 +54,22 @@
 </span>
 <span class="user-name-display" id="loggedUserName">User</span>
 <button class="edit-account-btn" id="editAccountBtn">✏️</button>
-<button class="logout-btn" id="logoutBtn">Logout</button>
+<button class="logout-btn" id="logoutBtn" data-i18n="logout">Logout</button>
 <span class="connection-indicator"><span class="connection-dot"></span></span>
 </div>
 </div>
 </div>
 </div>
 </div>
+</div>
 
-<div class="flags-strip">
+<div class="flags-strip" id="flagsStrip">
 <div class="flag-grid-wrapper"><div class="flag-grid" id="headerFlagGrid"></div></div>
 </div>
 
 <div class="form-container" id="mainFormContainer" style="display:none;">
 <div class="profile-section">
-<div class="profile-avatar-large" id="profileAvatarLarge" title="Click to change avatar">
+<div class="profile-avatar-large" id="profileAvatarLarge" title="Click to change avatar or emoji">
 <span id="profileAvatarEmoji">👤</span>
 <img id="profileAvatarImg" style="display:none;" alt="avatar" />
 </div>
@@ -82,26 +85,28 @@
 <div id="orderProductBadgeContainer" style="display:none;"></div>
 
 <form id="mainForm" novalidate>
-<div class="section-title">👤 SENDER</div>
+<div class="section-title" data-i18n="sender">👤 SENDER</div>
 <div class="double-row">
-<div class="input-group"><label>Name *</label><input type="text" id="senderName" required /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="senderPhone" required /></div>
+<div class="input-group"><label data-i18n="name">Name *</label><input type="text" id="senderName" required /></div>
+<div class="input-group"><label data-i18n="phone">Phone *</label><input type="tel" id="senderPhone" required /></div>
 </div>
-<div class="input-group"><label>Address</label><input type="text" id="senderAddress" placeholder="Street" /></div>
-<div class="input-group"><label>City *</label>
+<div class="input-group"><label data-i18n="address">Address</label><input type="text" id="senderAddress" placeholder="Street" /></div>
+<div class="input-group">
+<label data-i18n="city">City *</label>
 <div class="city-input-row">
 <select id="senderCitySelect"><option value="">Select city...</option></select>
 <span class="or-text">OR</span>
 <input type="text" id="senderCityOther" placeholder="Other city" />
 </div>
 </div>
-<div class="input-group"><label>Amount *</label><input type="number" id="amountInput" step="any" required /></div>
-<div class="section-title">👤 AGENT <span id="agentLockBadge" style="display:none;font-size:.62rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#2c7da0,#1c4e6c);padding:2px 8px;border-radius:10px;margin-left:6px;">🔒 Locked</span></div>
-<div class="input-group"><label>Agent *</label>
+<div class="input-group"><label data-i18n="amount">Amount * <span id="amountLimitIndicator" class="collateral-limit-indicator" style="display:none;"></span></label><input type="number" id="amountInput" step="any" required /></div>
+<div class="section-title" data-i18n="agent">👤 AGENT <span id="agentLockBadge" style="display:none;font-size:.62rem;font-weight:800;color:#fff;background:linear-gradient(135deg,#2c7da0,#1c4e6c);padding:2px 8px;border-radius:10px;margin-left:6px;">🔒 Locked</span></div>
+<div class="input-group">
+<label id="agentNameLabel" data-i18n="agent">Agent *</label>
 <select id="agentNameSelect" class="agent-select"><option value="">-- Select Agent --</option></select>
 <input type="hidden" id="agentName" />
 </div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="agentPhone" readonly /></div>
+<div class="input-group"><label data-i18n="phone">Phone *</label><input type="tel" id="agentPhone" readonly /></div>
 <div class="section-title" id="clientSectionTitle" style="display:none;">👥 CLIENT</div>
 <div class="double-row" id="clientFieldsRow" style="display:none;">
 <div class="input-group"><label>Client *</label><input type="text" id="clientName" readonly /></div>
@@ -109,18 +114,18 @@
 </div>
 <div class="mode-row">
 <button type="button" class="btn" id="intlToggleBtn">Intl</button>
-<button type="button" class="btn add-client-btn-header" id="addClientBtnHeader">➕ Client</button>
+<button type="button" class="btn add-client-btn-header" id="addClientBtnHeader" data-i18n="addClient">➕ Client</button>
 <button type="button" class="btn local-agent-btn" id="localAgentBtn">📞 LocalAgent</button>
 </div>
 
 <div id="countryWrapper" style="display:none;margin-bottom:.35rem;">
-<div class="input-group" style="margin-bottom:0;">
-<label>🌍 Country</label>
-<div class="country-selector">
-<span class="country-flag" id="flagEmoji">🌍</span>
-<select id="countryCodeSelect"></select>
-</div>
-</div>
+  <div class="input-group" style="margin-bottom:0;">
+    <label>🌍 Country</label>
+    <div class="country-selector">
+      <span class="country-flag" id="flagEmoji">🌍</span>
+      <select id="countryCodeSelect"></select>
+    </div>
+  </div>
 </div>
 
 <div class="currency-converter-inline" id="inlineConverterSection">
@@ -130,8 +135,12 @@
 <span class="cci-eq">→</span>
 <select id="inlineConvTo"></select>
 </div>
-<div class="cci-amount-row"><input type="number" id="inlineConvAmount" placeholder="Amount" value="100" step="any" /></div>
-<div class="cci-result-row"><input type="text" id="inlineConvResult" placeholder="Result" readonly /></div>
+<div class="cci-amount-row">
+<input type="number" id="inlineConvAmount" placeholder="Amount" value="100" step="any" />
+</div>
+<div class="cci-result-row">
+<input type="text" id="inlineConvResult" placeholder="Result" readonly />
+</div>
 </div>
 
 <div class="local-agent-details" id="localAgentDetails">
@@ -147,40 +156,46 @@
 
 <div class="charge-breakdown-section" id="chargeBreakdownSection">
 <div class="cbs-title">💳 Fee Breakdown <span class="cbs-badge">5%</span></div>
-<div class="cbs-row"><span class="cbs-label">🚚 Carrear (3%)</span><span class="cbs-value" id="cbsCarrear">0.00</span></div>
-<div class="cbs-row"><span class="cbs-label">📞 Local (1%)</span><span class="cbs-value" id="cbsLocal">0.00</span></div>
-<div class="cbs-row"><span class="cbs-label">🛠️ Services (1%)</span><span class="cbs-value" id="cbsServices">0.00</span></div>
+<div class="cbs-row"><span class="cbs-label">🚚 Carrear Charges <span style="font-size:.65rem;color:#7f8c8d;">(3%)</span></span><span class="cbs-value" id="cbsCarrear">0.00</span></div>
+<div class="cbs-row"><span class="cbs-label">📞 Local Transfer <span style="font-size:.65rem;color:#7f8c8d;">(1%)</span></span><span class="cbs-value" id="cbsLocal">0.00</span></div>
+<div class="cbs-row"><span class="cbs-label">🛠️ Services <span style="font-size:.65rem;color:#7f8c8d;">(1%)</span></span><span class="cbs-value" id="cbsServices">0.00</span></div>
 <div class="cbs-row cbs-total"><span class="cbs-label">💵 Total Charges</span><span class="cbs-value" id="cbsTotal">0.00</span></div>
 </div>
 
 <div class="charges-panel">
-<div class="charges-row"><span>💰 Base:</span><span id="displayAmount">0.00</span></div>
-<div class="charges-row"><span>📊 Fee (5%):</span><span id="chargeAmount">0.00</span></div>
-<div class="charges-row"><span>🏛️ GST (15%):</span><span id="gstAmount">0.00</span></div>
-<div class="charges-row total-row"><span>💵 Total:</span><span id="totalAmount">0.00</span></div>
-<div class="charges-row"><span>🌍 Currency:</span><span id="currencySymbol">SLL</span></div>
+<div class="charges-row"><span data-i18n="base">💰 Base:</span><span id="displayAmount">0.00</span></div>
+<div class="charges-row"><span data-i18n="fee">📊 Fee (5%):</span><span id="chargeAmount">0.00</span></div>
+<div class="charges-row"><span><span data-i18n="gst">🏛️ GST</span> (<span id="gstRateLabel">15</span>%):</span><span id="gstAmount">0.00</span></div>
+<div class="charges-row total-row"><span data-i18n="total">💵 Total:</span><span id="totalAmount">0.00</span></div>
+<div class="charges-row"><span data-i18n="currency">🌍 Currency:</span><span id="currencySymbol">SLL</span></div>
 </div>
-<div class="section-title">💸 Operator</div>
+<div class="section-title" data-i18n="operator">💸 Operator</div>
 <div class="mm-button-container">
 <button type="button" class="single-mm-btn" id="mainMmBtn">MB-FOUR</button>
 </div>
-<div class="section-title">🔖 TX ID</div>
+<div class="section-title" data-i18n="txId">🔖 TX ID</div>
 <div class="tx-row">
-<div class="input-group"><label>TX ID</label><input type="text" id="transactionId" placeholder="Generate" /></div>
-<button type="button" class="tx-btn" id="generateTxBtn">Gen</button>
-<button type="button" class="tx-btn copy" id="copyTxBtn">Copy</button>
+<div class="input-group"><label data-i18n="txId">TX ID</label><input type="text" id="transactionId" placeholder="Generate" /></div>
+<button type="button" class="tx-btn" id="generateTxBtn" data-i18n="gen">Gen</button>
+<button type="button" class="tx-btn copy" id="copyTxBtn" data-i18n="copy">Copy</button>
 </div>
-<div class="section-title">🔐 Provider TX ID</div>
+<div class="section-title" data-i18n="providerTxId">🔐 Provider TX ID</div>
 <div class="input-group">
-<label>Provider TX ID *</label>
+<label for="providerTxId" data-i18n="providerTxId">Provider TX ID *</label>
 <input type="text" id="providerTxId" placeholder="AB123456.1234.X12345" />
+<div id="providerTxIdError" class="error-msg" style="display:none;"></div>
 </div>
-<button type="submit" class="btn-submit" id="submitBtn">Submit</button>
+<div class="input-group" id="mainTransferCodeGroup" style="display:none;">
+<label for="mainTransferCode" data-i18n="transferCode">Transfer Code *</label>
+<input type="text" id="mainTransferCode" placeholder="Enter code" maxlength="14" />
+<div id="mainTransferCodeError" class="error-msg" style="display:none;"></div>
+</div>
+<button type="submit" class="btn-submit" id="submitBtn" data-i18n="submit">Submit</button>
 <div class="business-strip">
 <div class="business-title">
-<span>⭐ QUICK PAY ⭐</span>
-<button class="add-biz-btn" id="addBizBtn" type="button">➕ Add Biz</button>
-<button class="edit-biz-strip-btn" id="editBizStripBtn" type="button">✏️ Edit Biz</button>
+<span data-i18n="quickPay">⭐ QUICK PAY ⭐</span>
+<button class="add-biz-btn" id="addBizBtn" type="button" data-i18n="addBiz">➕ Add Biz</button>
+<button class="edit-biz-strip-btn" id="editBizStripBtn" type="button" data-i18n="editBiz">✏️ Edit Biz</button>
 </div>
 <div class="business-icons" id="businessIconsContainer"></div>
 </div>
@@ -189,19 +204,19 @@
 
 <div class="footer-section">
 <div class="footer-buttons">
-<button class="footer-btn" id="aboutAppBtn">About</button>
-<button class="footer-btn" id="aboutDevBtn">Dev</button>
-<button class="footer-btn" id="contactBtn">Contact</button>
-<button class="footer-btn" id="subscribeBtn">Subscribe</button>
-<button class="footer-btn" id="howToBtn" style="background:#2c7da0;color:white;">📖 How</button>
-<button class="footer-btn" id="currencyConverterBtn" style="background:#0f2b3d;color:white;">💱 Convert</button>
-<button class="footer-btn" id="reportAppBtn" style="background:#e74c3c;color:white;">🚨 Report</button>
+<button class="footer-btn" id="aboutAppBtn" data-i18n="about">About</button>
+<button class="footer-btn" id="aboutDevBtn" data-i18n="dev">Dev</button>
+<button class="footer-btn" id="contactBtn" data-i18n="contact">Contact</button>
+<button class="footer-btn" id="subscribeBtn" data-i18n="subscribe">Subscribe</button>
+<button class="footer-btn" id="howToBtn" style="background:#2c7da0;color:white;" data-i18n="how">📖 How</button>
+<button class="footer-btn" id="currencyConverterBtn" style="background:#0f2b3d;color:white;" data-i18n="convert">💱 Convert</button>
+<button class="footer-btn red" id="reportAppBtn" style="background:#e74c3c;color:white;" data-i18n="report">🚨 Report</button>
 <div class="others-dropdown">
-<button class="footer-btn" id="othersBtn" style="background:#8e44ad;color:white;">🔗 Others</button>
+<button class="footer-btn" id="othersBtn" style="background:#8e44ad;color:white;" data-i18n="others">🔗 Others</button>
 <div class="others-dropdown-menu" id="othersDropdownMenu">
-<button class="dp-btn" id="directPayBtn">💳 DirectPay +</button>
-<button class="wp-btn" id="watuPayBtn">🌍 WatuPay</button>
-<button class="wb-btn" id="weBineBtn">🏦 WeBine</button>
+<button class="dp-btn" id="directPayBtn" data-i18n="directPay">💳 DirectPay +</button>
+<button class="wp-btn" id="watuPayBtn" data-i18n="watuPay">🌍 WatuPay</button>
+<button class="wb-btn" id="weBineBtn" data-i18n="weBine">🏦 WeBine</button>
 </div>
 </div>
 </div>
@@ -211,223 +226,322 @@
 </div>
 </div>
 
-<div id="toastMsg" class="toast-msg"></div>
+<div id="emojiPickerModal" class="modal">
+<div class="modal-content" style="max-width:380px;">
+<h3 data-i18n="chooseAvatar">😊 Choose Your Avatar</h3>
+<div style="display:flex;gap:6px;margin-bottom:8px;">
+<button type="button" class="action-btn" id="emojiUploadImageBtn" style="flex:1;background:#2c7da0;height:36px;">📷 Upload</button>
+<button type="button" class="action-btn" id="emojiRemoveImageBtn" style="flex:1;background:#e74c3c;height:36px;">🗑️ Remove</button>
+</div>
+<div class="emoji-grid" id="emojiGrid"></div>
+<div class="action-buttons-row"><button class="action-btn close-modal" style="width:100%;">Cancel</button></div>
+</div>
+</div>
+
+<div class="toast-msg" id="toastMsg"></div>
 <button class="chat-toggle-btn" id="chatToggleBtn">💬<span class="chat-badge" id="chatUnreadBadge">0</span></button>
+
 <div id="chatBackdrop" style="display:none;position:fixed;inset:0;background:rgba(10,43,60,.55);z-index:940;"></div>
 
 <div class="chat-window" id="chatWindow">
-<div class="chat-leftbar">
-<button type="button" class="chat-tool-btn" id="chatAudioCallBtn" title="Audio call">📞</button>
-<button type="button" class="chat-tool-btn" id="chatVideoCallBtn" title="Video call">🎥</button>
-</div>
-<div class="chat-main">
-<div class="chat-nav">
-<img id="chatHeaderLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230a2b3c'/><text x='50' y='62' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='%23FFD966'>AP</text></svg>" alt="AP" />
-<div class="chat-nav-center">
-<span class="chat-contact" id="chatContact">Select a contact</span>
-<span class="chat-datetime" id="chatDatetime">--</span>
-</div>
-<div class="chat-nav-actions">
-<div class="chat-groups-wrap">
-<button type="button" class="chat-groups-btn" id="chatGroupsBtn">👥 Groups ▾</button>
-<div class="chat-groups-menu" id="chatGroupsMenu">
-<button type="button" data-group="agents">🏢 All Agents</button>
-<button type="button" data-group="users">👤 All Users</button>
-<button type="button" data-group="clients">👥 All Clients</button>
-<button type="button" data-group="developer">🧑‍💻 Direct Developer</button>
-</div>
-</div>
-<button type="button" class="chat-close" id="chatCloseBtn">✕</button>
-</div>
-</div>
-<div class="chat-messages" id="chatMessages">
-<div class="chat-empty-hint">Select a conversation.</div>
-</div>
-<div class="chat-input-area">
-<input type="text" id="chatInput" placeholder="Type a message..." />
-<button type="button" id="chatSendBtn">Send</button>
-</div>
-</div>
-<div class="chat-rightbar">
-<div class="chat-rightbar-title">🟢 Online <span id="chatOnlineCount">0</span></div>
-<div id="chatOnlineList" class="chat-member-list"></div>
-<div class="chat-rightbar-title">👥 Members <span id="chatMemberCount">0</span></div>
-<div id="chatMemberList" class="chat-member-list"></div>
-</div>
+  <div class="chat-leftbar">
+    <button type="button" class="chat-tool-btn" id="chatAudioCallBtn" title="Audio call">📞</button>
+    <button type="button" class="chat-tool-btn" id="chatVideoCallBtn" title="Video call">🎥</button>
+    <button type="button" class="chat-tool-btn" id="chatAudioMsgBtn" title="Audio message">🎙️</button>
+    <button type="button" class="chat-tool-btn" id="chatVideoMsgBtn" title="Video message">📹</button>
+    <button type="button" class="chat-tool-btn" id="chatImagePostBtn" title="Post image">🖼️</button>
+    <input type="file" id="chatImageInput" accept="image/*" class="hidden-input" />
+    <input type="file" id="chatAudioInput" accept="audio/*" class="hidden-input" />
+    <input type="file" id="chatVideoInput" accept="video/*" class="hidden-input" />
+    <div class="chat-leftbar-footer">
+      <button type="button" class="chat-tool-btn" id="chatToggleRightBarBtn" title="Toggle members">👥</button>
+    </div>
+  </div>
+
+  <div class="chat-main">
+    <div class="chat-nav">
+      <img id="chatHeaderLogo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%230a2b3c'/><text x='50' y='62' text-anchor='middle' font-family='Arial Black' font-size='40' font-weight='900' fill='%23FFD966'>AP</text></svg>" alt="AP" />
+      <div class="chat-nav-center">
+        <span class="chat-contact" id="chatContact">Select a contact</span>
+        <span class="chat-datetime" id="chatDatetime">--</span>
+      </div>
+      <div class="chat-nav-actions">
+        <div class="chat-groups-wrap">
+          <button type="button" class="chat-groups-btn" id="chatGroupsBtn">👥 Groups ▾</button>
+          <div class="chat-groups-menu" id="chatGroupsMenu">
+            <button type="button" data-group="agents">🏢 All Agents</button>
+            <button type="button" data-group="users">👤 All Users</button>
+            <button type="button" data-group="clients">👥 All Clients</button>
+            <button type="button" data-group="developer">🧑‍💻 Direct Developer</button>
+          </div>
+        </div>
+        <button type="button" class="chat-close" id="chatCloseBtn">✕</button>
+      </div>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-empty-hint" id="chatEmptyHint">Select a conversation from the Groups menu or right panel.</div>
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Type a message..." />
+      <button type="button" id="chatSendBtn">Send</button>
+    </div>
+  </div>
+
+  <div class="chat-rightbar">
+    <div class="chat-rightbar-title">🟢 Online <span id="chatOnlineCount">0</span></div>
+    <div id="chatOnlineList" class="chat-member-list"></div>
+    <div class="chat-rightbar-title">👥 Members <span id="chatMemberCount">0</span></div>
+    <div id="chatMemberList" class="chat-member-list"></div>
+  </div>
 </div>
 
+<div id="mapModal" class="modal"><div class="modal-content"><h3>📍 Location</h3><iframe id="mapIframe" style="width:100%;height:300px;border:none;border-radius:8px;"></iframe><button class="action-btn close-modal">Close</button></div></div>
 <div id="infoModal" class="modal"><div class="modal-content"><h3 id="modalTitle"></h3><div id="modalBody"></div><button class="action-btn close-modal">Close</button></div></div>
+<div id="subscribeModal" class="modal"><div class="modal-content"><h3>📧 Subscribe</h3><input type="email" id="subEmail" placeholder="Email" style="width:100%;padding:5px 10px;border-radius:30px;border:1px solid #ddd;height:38px;" /><div class="action-buttons-row"><button id="submitSubscribeBtn" class="action-btn">Subscribe</button><button class="action-btn close-modal">Cancel</button></div></div></div>
 
-<div id="loginModal" class="modal"><div class="modal-content">
-<h3>🔐 Login</h3>
-<input type="text" id="loginName" placeholder="Full Name" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" />
-<input type="tel" id="loginPhone" placeholder="Phone" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" />
-<div id="loginError" class="error-msg"></div>
-<div class="action-buttons-row"><button id="doLoginBtn" class="action-btn">Login</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
+<div id="reportModal" class="modal">
+  <div class="modal-content">
+    <h3>🚨 Report an Issue</h3>
+    <div id="reportError" class="error-msg"></div>
+    <div id="reportSuccess" class="success-msg"></div>
+    <div class="input-group"><label>Your Name *</label><input type="text" id="reportName" placeholder="Full name" /></div>
+    <div class="input-group"><label>Phone *</label><input type="tel" id="reportPhone" placeholder="Phone number" /></div>
+    <div class="input-group">
+      <label>Category *</label>
+      <select id="reportCategory">
+        <option value="">Select category...</option>
+        <option value="Transaction">💸 Transaction problem</option>
+        <option value="Agent">🏢 Agent issue</option>
+        <option value="Business">🏪 Business issue</option>
+        <option value="App Bug">🐞 App bug / error</option>
+        <option value="Fraud">⚠️ Fraud / scam</option>
+        <option value="Other">📋 Other</option>
+      </select>
+    </div>
+    <div class="input-group"><label>Details *</label><textarea id="reportDetails" placeholder="Describe the issue..." style="min-height:80px;"></textarea></div>
+    <div class="action-buttons-row">
+      <button type="button" class="action-btn red" id="submitReportBtn">🚨 Submit Report</button>
+      <button class="action-btn close-modal">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="loginModal" class="modal"><div class="modal-content"><h3>🔐 Login</h3><input type="text" id="loginName" placeholder="Full Name" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" /><input type="tel" id="loginPhone" placeholder="Phone" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" /><div id="loginError" class="error-msg"></div><div class="action-buttons-row"><button id="doLoginBtn" class="action-btn">Login</button><button class="action-btn close-modal">Cancel</button></div></div></div>
 
 <div id="registerModal" class="modal"><div class="modal-content">
 <h3>📝 Register</h3>
 <input type="text" id="regName" placeholder="Full Name *" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" />
 <input type="tel" id="regPhone" placeholder="Phone *" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" />
 <input type="text" id="regAddress" placeholder="Address" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;" />
-<div class="input-group"><label>City *</label>
-<div class="city-input-row">
-<select id="regCitySelect"><option value="">Select city...</option></select>
-<span class="or-text">OR</span>
-<input type="text" id="regCityOther" placeholder="Other city" />
-</div>
-</div>
+<div class="input-group"><label>City *</label><div class="city-input-row"><select id="regCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="regCityOther" placeholder="Other city" /></div></div>
 <select id="regCountry" style="width:100%;padding:5px 10px;margin:2px 0;border-radius:30px;border:1px solid #ddd;height:38px;"></select>
-<div id="regError" class="error-msg"></div>
-<div id="regSuccess" class="success-msg"></div>
-<div class="action-buttons-row"><button id="doRegisterBtn" class="action-btn">Register</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="subscribeModal" class="modal"><div class="modal-content">
-<h3>📧 Subscribe</h3>
-<input type="email" id="subEmail" placeholder="Email" style="width:100%;padding:5px 10px;border-radius:30px;border:1px solid #ddd;height:38px;" />
-<div class="action-buttons-row"><button id="submitSubscribeBtn" class="action-btn">Subscribe</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="reportModal" class="modal"><div class="modal-content">
-<h3>🚨 Report an Issue</h3>
-<div class="input-group"><label>Your Name *</label><input type="text" id="reportName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="reportPhone" /></div>
-<div class="input-group"><label>Category *</label>
-<select id="reportCategory">
-<option value="">Select category...</option>
-<option value="Transaction">💸 Transaction problem</option>
-<option value="Agent">🏢 Agent issue</option>
-<option value="Business">🏪 Business issue</option>
-<option value="App Bug">🐞 App bug</option>
-<option value="Fraud">⚠️ Fraud</option>
-<option value="Other">📋 Other</option>
-</select>
+<div class="input-group"><label>🪪 NIN *</label><input type="text" id="regNin" /></div>
+<div class="input-group"><label>📄 ID Number *</label><input type="text" id="regIdNumber" /></div>
+<div class="input-group">
+<label>😊 Profile Avatar</label>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<span id="regAvatarPreview" style="font-size:2rem;display:inline-block;">👤</span>
+<button type="button" class="action-btn" id="regPickEmojiBtn" style="background:#2c7da0;height:36px;">🎨 Emoji</button>
+<button type="button" class="action-btn" id="regUploadImageBtn" style="background:#2c7da0;height:36px;">📷 Upload</button>
+<button type="button" class="action-btn" id="regRemoveImageBtn" style="background:#e74c3c;height:36px;display:none;">🗑️</button>
 </div>
-<div class="input-group"><label>Details *</label><textarea id="reportDetails" style="min-height:80px;"></textarea></div>
-<div class="action-buttons-row"><button type="button" class="action-btn red" id="submitReportBtn">Submit</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="currencyConverterModal" class="modal"><div class="modal-content" style="padding:0;max-width:420px;">
-<div class="modal-header-cc"><button id="converterCloseXBtn" class="close-x-btn">✕</button><h3>💱 Currency Converter</h3></div>
-<div class="cc-body">
-<div class="cc-input-group"><label>From Country / Currency</label><select id="convFromCurrency"></select></div>
-<div class="cc-input-group"><label>Amount *</label><input type="number" id="convAmount" step="any" value="100" /></div>
-<div class="cc-input-group"><label>To Country / Currency</label><select id="convCountrySelect"></select></div>
-<div class="cc-fee-panel">
-<div class="cc-fee-row"><span>💰 Base:</span><span id="convBase">0.00</span></div>
-<div class="cc-fee-row"><span>🚚 Carrear (3%):</span><span id="convCarrear">0.00</span></div>
-<div class="cc-fee-row"><span>📞 Local (1%):</span><span id="convLocal">0.00</span></div>
-<div class="cc-fee-row"><span>🛠️ Services (1%):</span><span id="convServices">0.00</span></div>
-<div class="cc-fee-row cc-total"><span>💵 Total:</span><span id="convTotal">0.00</span></div>
-<div class="cc-fee-row cc-rate"><span>Rate:</span><span id="convRate">1.00 = 1.00</span></div>
-<div class="cc-fee-row cc-recipient"><span>🤝 Recipient:</span><span id="convRecipient">0.00</span></div>
+<input type="file" id="regAvatarUploadInput" accept="image/*" class="hidden-input" />
 </div>
-</div>
-<div class="cc-footer"><button class="cc-btn-close" id="convCloseBtn">Close</button></div>
-</div></div>
-
-<div id="goodsModal" class="modal"><div class="modal-content">
-<h3 id="goodsModalTitle">📦 Select Item</h3>
-<div id="goodsList"></div>
-<button class="action-btn close-modal" style="width:100%;">Close</button>
-</div></div>
-
-<div id="mbFourAgentPicker" class="modal"><div class="modal-content" style="max-width:440px;">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-<h3 style="margin:0;">📞 Select Local Agent</h3>
-<button type="button" class="action-btn close-modal" style="width:32px;height:32px;padding:0;border-radius:50%;background:#ccc;color:#222;">✕</button>
-</div>
-<div id="mbFourAgentList" style="max-height:55vh;overflow-y:auto;"></div>
-<div class="action-buttons-row"><button type="button" class="action-btn close-modal" style="background:#95a5a6;flex:1;">Cancel</button></div>
-</div></div>
-
-<div id="addClientModal" class="modal"><div class="modal-content">
-<h3>➕ Add Client</h3>
-<div class="input-group"><label>Name *</label><input type="text" id="newClientName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="newClientPhone" /></div>
-<div class="input-group"><label>Address</label><input type="text" id="newClientAddress" /></div>
-<div class="input-group"><label>City</label><select id="newClientCitySelect"><option value="">Select city...</option></select></div>
-<div class="input-group"><label>Country</label><select id="newClientCountrySelect"></select></div>
-<div class="action-buttons-row"><button class="action-btn" id="saveClientBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="editAccountModal" class="modal"><div class="modal-content">
-<h3>✏️ Edit Account</h3>
-<div class="input-group"><label>Name *</label><input type="text" id="editAccountName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="editAccountPhone" /></div>
-<div class="input-group"><label>Address</label><input type="text" id="editAccountAddress" /></div>
-<div class="input-group"><label>City *</label>
-<div class="city-input-row">
-<select id="editAccountCitySelect"><option value="">Select city...</option></select>
-<span class="or-text">OR</span>
-<input type="text" id="editAccountCityOther" />
-</div>
-</div>
-<div class="input-group"><label>Country</label><select id="editAccountCountry"></select></div>
-<div class="action-buttons-row"><button class="action-btn" id="saveEditAccountBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
-</div></div>
-
-<div id="addBizModal" class="modal"><div class="modal-content" style="max-width:600px;">
-<h3>🏢 Add Your Business</h3>
-<div id="addBizError" class="error-msg"></div>
-<div id="addBizSuccess" class="success-msg"></div>
-<div class="input-group"><label>Business Name *</label><input type="text" id="bizName" /></div>
-<div class="input-group"><label>Contact Phone *</label><input type="tel" id="bizContact" /></div>
-<div class="input-group"><label>Mobile Money *</label><input type="tel" id="bizMobileMoney" /></div>
-<div class="input-group"><label>Business Type</label>
-<select id="bizType"><option>Restaurant</option><option>Electronics</option><option>Service</option><option>Retail</option><option>Other</option></select>
-</div>
-<div class="input-group"><label>Icon</label><input type="text" id="bizIcon" maxlength="2" value="🏪" /></div>
-<div class="input-group"><label>Address</label><input type="text" id="bizAddress" /></div>
-<div class="input-group"><label>City *</label>
-<div class="city-input-row">
-<select id="bizCitySelect"><option value="">Select city...</option></select>
-<span class="or-text">OR</span>
-<input type="text" id="bizCityOther" />
-</div>
-</div>
-<div class="input-group"><label>Country *</label><select id="bizCountrySelect"></select></div>
-<div class="input-group"><label>Website</label><input type="url" id="bizWebsite" /></div>
-<div class="action-buttons-row" style="margin-top:8px;">
-<button type="button" class="action-btn green" id="submitAddBizBtn" style="flex:1;">📤 Submit Business</button>
-<button type="button" class="action-btn close-modal" style="background:#2c7da0;">Close</button>
-</div>
-</div></div>
-
-<div id="editBizAuthModal" class="modal"><div class="modal-content" style="max-width:400px;">
-<h3>🔐 Verify Business Credentials</h3>
-<div id="editBizAuthError" class="error-msg"></div>
-<div class="input-group"><label>Business Name *</label><input type="text" id="editBizAuthName" /></div>
-<div class="input-group"><label>Phone *</label><input type="tel" id="editBizAuthPhone" /></div>
-<div class="input-group"><label>PIN *</label><input type="password" id="editBizAuthPin" maxlength="5" style="text-align:center;letter-spacing:6px;font-weight:700;" /></div>
-<div class="action-buttons-row">
-<button type="button" class="action-btn green" id="editBizAuthConfirmBtn" style="flex:1;">Unlock</button>
-<button type="button" class="action-btn" id="editBizAuthCancelBtn" style="background:#95a5a6;flex:1;">Cancel</button>
-</div>
-</div></div>
-
-<div id="emojiPickerModal" class="modal"><div class="modal-content" style="max-width:380px;">
-<h3>😊 Choose Avatar</h3>
-<div class="emoji-grid" id="emojiGrid"></div>
-<div class="action-buttons-row"><button class="action-btn close-modal" style="width:100%;">Cancel</button></div>
+<div id="regError" class="error-msg"></div><div id="regSuccess" class="success-msg"></div>
+<div class="action-buttons-row"><button id="doRegisterBtn" class="action-btn">Register</button><button id="registerAgentBtn" class="action-btn orange">🏢 Agent</button><button class="action-btn close-modal">Cancel</button></div>
 </div></div>
 
 <div id="agentRegistrationModal" class="modal"><div class="modal-content agent-form">
 <h3>🏢 Agent Registration</h3>
 <div id="agentRegError" class="error-msg"></div>
 <div class="input-group"><label>Business *</label><input type="text" id="agentBusinessName" /></div>
-<div class="input-group"><label>Owner *</label><input type="text" id="agentOwnerName" /></div>
+<div class="input-group"><label>Address *</label><input type="text" id="agentAddress" /></div>
+<div class="input-group"><label>City *</label><div class="city-input-row"><select id="agentCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="agentCityOther" /></div></div>
+<div class="input-group"><label>Reg Number *</label><input type="text" id="agentRegNumber" /></div>
+<div class="input-group"><label>Type *</label><select id="agentBusinessType"><option>Retail</option><option>Service</option><option>Other</option></select></div>
+<div class="double-row"><div class="input-group"><label>Owner *</label><input type="text" id="agentOwnerName" /></div><div class="input-group"><label>ID Type *</label><select id="agentIdType"><option>National ID</option><option>Passport</option></select></div></div>
+<div class="input-group"><label>ID Number *</label><input type="text" id="agentIdNumber" /></div>
+<div class="input-group"><label>🪪 NIN *</label><input type="text" id="agentNin" /></div>
 <div class="input-group"><label>Mobile Money *</label><input type="tel" id="agentMobileMoney" /></div>
-<div class="input-group"><label>City *</label><input type="text" id="agentCityInput" /></div>
+<div class="input-group"><label>💳 Collateral *</label><select id="agentCollateralLimit"></select></div>
+<div class="input-group"><label>Country Code</label><select id="agentCountryCode"><option value="+232">🇸🇱 +232</option><option value="+224" selected>🇬🇳 +224</option><option value="+221">🇸🇳 +221</option><option value="+220">🇬🇲 +220</option><option value="+226">🇧🇫 +226</option></select></div>
+<div class="input-group"><label>Password *</label><div style="display:flex;gap:4px;"><input type="text" id="agentPassword" readonly style="flex:1;" /><button type="button" class="action-btn green" id="generatePasswordBtn">🔑 Gen</button></div></div>
+<div class="input-group"><label>5-Digit PIN *</label><div style="display:flex;gap:4px;"><input type="text" id="agentPin" readonly style="flex:1;" /><button type="button" class="action-btn green" id="generatePinBtn">🔑 Gen PIN</button></div></div>
+<div class="input-group">
+<label>🪪 Upload ID Document *</label>
+<input type="file" id="agentIdUpload" accept="image/*,application/pdf" />
+<img id="agentIdPreview" class="id-preview" alt="ID Preview" />
+</div>
+<div class="input-group">
+<label>🏢 Upload Business Profile / Logo *</label>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<span id="agentBizProfilePreviewEmoji" style="font-size:2rem;display:inline-block;">🏢</span>
+<button type="button" class="action-btn blue" id="agentPickLogoEmojiBtn" style="height:36px;">🎨 Emoji</button>
+<button type="button" class="action-btn blue" id="agentUploadLogoBtn" style="height:36px;">📷 Upload</button>
+<button type="button" class="action-btn red" id="agentRemoveLogoBtn" style="height:36px;display:none;">🗑️</button>
+</div>
+<input type="file" id="agentBizProfileUpload" accept="image/*" class="hidden-input" />
+</div>
+<div class="collateral-box"><button class="action-btn orange" id="generateCollateralBtn">USSD</button><div id="collateralUssdDisplay" class="ussd-code" style="display:none;"></div><div id="collateralError" class="error-msg"></div></div>
+<div style="text-align:center;margin:6px 0;"><button class="action-btn orange" id="viewAgreementBtn" style="width:100%;">📜 Agreement</button><div style="font-size:.68rem;"><span id="agreementStatusText" style="color:#e74c3c;">Not Signed</span></div></div>
+<div class="input-group"><label>🔐 Provider TX ID *</label><input type="text" id="agentProviderTxId" /><div id="agentProviderTxIdError" class="error-msg"></div></div>
 <div class="action-buttons-row"><button class="action-btn" id="submitAgentRegistrationBtn">Register</button><button class="action-btn close-modal" style="background:#2c7da0;">Close</button></div>
 </div></div>
 
-<div id="mapModal" class="modal"><div class="modal-content"><h3>📍 Location</h3><iframe id="mapIframe" style="width:100%;height:300px;border:none;border-radius:8px;"></iframe><button class="action-btn close-modal">Close</button></div></div>
+<div id="mbFourAgentPicker" class="modal">
+  <div class="modal-content" style="max-width:440px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+      <h3 style="margin:0;color:#0f2b3d;">📞 MB-FOUR — Select Local Agent</h3>
+      <button type="button" class="action-btn close-modal" style="width:32px;height:32px;padding:0;border-radius:50%;background:#ccc;color:#222;font-size:1rem;">✕</button>
+    </div>
+    <div id="mbFourPickerHint" style="font-size:.72rem;color:#7f8c8d;margin-bottom:8px;">Choose a local agent in your country.</div>
+    <div id="mbFourAgentList" style="max-height:55vh;overflow-y:auto;"></div>
+    <div class="action-buttons-row" style="margin-top:8px;">
+      <button type="button" class="action-btn close-modal" style="background:#95a5a6;flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="goodsModal" class="modal"><div class="modal-content">
+<h3 id="goodsModalTitle">📦 Select Item</h3>
+<div id="goodsList"></div>
+<a id="businessWebsiteLink" href="#" target="_blank" style="display:block;margin:4px 0;color:#2c7da0;font-size:.75rem;">🌐 Website</a>
+<button class="action-btn close-modal" style="width:100%;">Close</button>
+</div></div>
+
+<div id="receiptModal" class="modal">
+<div class="modal-content" style="padding:0;max-width:440px;">
+<div style="background:linear-gradient(135deg,#0a2b3c,#1c4e6c);padding:16px;color:white;text-align:center;position:relative;">
+<button id="receiptCloseXBtn" style="position:absolute;top:6px;right:12px;background:rgba(255,255,255,.15);border:none;color:white;font-size:1.4rem;cursor:pointer;width:30px;height:30px;border-radius:50%;">✕</button>
+<div style="font-size:1.3rem;font-weight:800;">Afri·Pay</div>
+<div style="font-size:.68rem;opacity:.8;">RECEIPT</div>
+</div>
+<div id="receiptBody" style="padding:12px 16px;"></div>
+<div id="receiptSocialButtons" style="padding:10px 16px;border-top:1px solid #e8edf2;"></div>
+<div style="padding:10px 16px;border-top:1px solid #e8edf2;text-align:center;">
+<div style="font-weight:700;color:#1c6e8f;font-size:.85rem;">✨ Thank you!</div>
+<button class="action-btn close-modal" id="receiptCloseBtn" style="margin-top:6px;width:100%;">Close</button>
+</div>
+</div>
+</div>
+
+<div id="agreementModal" class="modal"><div class="modal-content" style="padding:0;"><div style="background:linear-gradient(135deg,#0a2b3c,#1c4e6c);padding:12px 18px;color:white;text-align:center;position:relative;"><button id="agreementCloseXBtn" style="position:absolute;top:5px;right:12px;background:rgba(255,255,255,.15);border:none;color:white;font-size:1.3rem;cursor:pointer;width:28px;height:28px;border-radius:50%;">✕</button><h3>📜 AGREEMENT</h3></div><div id="agreementBody" style="padding:14px 18px;max-height:55vh;overflow-y:auto;font-size:.8rem;"></div><div style="background:#f5f8fa;padding:10px 18px;border-top:1px solid #e8edf2;display:flex;gap:6px;justify-content:center;"><button class="action-btn green" id="agreementAgreeBtn" disabled>✋ Agree</button><button class="action-btn close-modal" id="agreementCloseBtn">Close</button></div></div></div>
+
+<div id="currencyConverterModal" class="modal">
+  <div class="modal-content" style="padding:0;max-width:420px;">
+    <div class="modal-header-cc">
+      <button id="converterCloseXBtn" class="close-x-btn">✕</button>
+      <h3>💱 Currency Converter</h3>
+    </div>
+    <div class="cc-body">
+      <div class="cc-input-group"><label>From Country / Currency</label><select id="convFromCurrency"></select></div>
+      <div class="cc-input-group"><label>Amount *</label><input type="number" id="convAmount" step="any" value="100" /></div>
+      <div class="cc-input-group"><label>To Country / Currency</label><select id="convCountrySelect"></select></div>
+      <div class="cc-fee-panel">
+        <div class="cc-fee-row"><span>💰 Base:</span><span id="convBase">0.00</span></div>
+        <div class="cc-fee-row"><span>🚚 Carrear Charges (3%):</span><span id="convCarrear">0.00</span></div>
+        <div class="cc-fee-row"><span>📞 Local Transfer (1%):</span><span id="convLocal">0.00</span></div>
+        <div class="cc-fee-row"><span>🛠️ Services (1%):</span><span id="convServices">0.00</span></div>
+        <div class="cc-fee-row cc-total"><span>💵 Total:</span><span id="convTotal">0.00</span></div>
+        <div class="cc-fee-row cc-rate"><span>Rate:</span><span id="convRate">1.00 = 1.00</span></div>
+        <div class="cc-fee-row cc-recipient"><span>🤝 Recipient:</span><span id="convRecipient">0.00</span></div>
+      </div>
+    </div>
+    <div class="cc-footer"><button class="cc-btn-close" id="convCloseBtn">Close</button></div>
+  </div>
+</div>
+
+<div id="addBizModal" class="modal"><div class="modal-content" style="max-width:600px;">
+<h3 id="addBizTitle">🏢 Add Your Business</h3>
+<div id="addBizError" class="error-msg"></div>
+<div id="addBizSuccess" class="success-msg"></div>
+<input type="hidden" id="bizEditingId" value="" />
+
+<div class="input-group"><label>Business Name *</label><input type="text" id="bizName" /></div>
+<div class="input-group"><label>Contact Phone *</label><input type="tel" id="bizContact" /></div>
+<div class="input-group"><label>Mobile Money Phone *</label><input type="tel" id="bizMobileMoney" /></div>
+<div class="input-group"><label>Business Type *</label><select id="bizType"><option>Restaurant</option><option>Electronics</option><option>Service</option><option>Retail</option><option>Other</option></select></div>
+<div class="input-group"><label>Icon (emoji) *</label><div style="display:flex;gap:8px;align-items:center;"><span style="font-size:1.5rem;" id="bizIconPreview">🏪</span><input type="text" id="bizIcon" maxlength="2" style="flex:1;" value="🏪" /></div></div>
+<div class="input-group"><label>Street Address</label><input type="text" id="bizAddress" /></div>
+<div class="input-group"><label>City / Town *</label><div class="city-input-row"><select id="bizCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="bizCityOther" /></div></div>
+<div class="input-group"><label>Country *</label><select id="bizCountrySelect"></select></div>
+<div class="input-group"><label>Website (optional)</label><input type="url" id="bizWebsite" /></div>
+
+<div class="input-group" style="border-top:1px solid #e8edf2;padding-top:10px;margin-top:8px;">
+  <label style="display:flex;justify-content:space-between;align-items:center;">
+    <span>📦 Products / Services (up to 10)</span>
+    <span id="bizImageCount" style="font-size:.72rem;color:#7f8c8d;font-weight:600;">0 / 10</span>
+  </label>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+    <button type="button" class="action-btn blue" id="bizAddImageBtn" style="height:34px;font-size:.75rem;">➕ Add Image</button>
+    <button type="button" class="action-btn" id="bizClearImagesBtn" style="height:34px;font-size:.75rem;background:#95a5a6;">🗑️ Clear All</button>
+  </div>
+  <input type="file" id="bizImageInput" accept="image/*" class="hidden-input" />
+  <div id="bizImageGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;"></div>
+</div>
+
+<div class="action-buttons-row" style="margin-top:8px;">
+<button type="button" class="action-btn green" id="submitAddBizBtn" style="flex:1;">📤 Submit Business</button>
+<button type="button" class="action-btn close-modal" style="background:#2c7da0;">Close</button>
+</div>
+</div></div>
+
+<div id="editBizAuthModal" class="modal">
+  <div class="modal-content" style="max-width:400px;">
+    <h3 style="margin-bottom:8px;color:#0f2b3d;">🔐 Verify Business Credentials</h3>
+    <div id="editBizAuthHint" style="font-size:.78rem;color:#7f8c8d;margin-bottom:10px;line-height:1.45;">Enter the credentials for this business to unlock editing.</div>
+    <div id="editBizAuthError" class="error-msg"></div>
+    <div class="input-group"><label>🏢 Business Name *</label><input type="text" id="editBizAuthName" placeholder="Exact business name" autocomplete="off" /></div>
+    <div class="input-group"><label>📱 Business Phone Number *</label><input type="tel" id="editBizAuthPhone" placeholder="Mobile money / contact phone" autocomplete="off" /></div>
+    <div class="input-group"><label>🔢 5-Digit PIN *</label><input type="password" id="editBizAuthPin" maxlength="5" inputmode="numeric" autocomplete="off" placeholder="•••••" style="text-align:center;letter-spacing:6px;font-weight:700;" /></div>
+    <div class="action-buttons-row" style="margin-top:10px;">
+      <button type="button" class="action-btn green" id="editBizAuthConfirmBtn" style="flex:1;">🔓 Unlock Edit</button>
+      <button type="button" class="action-btn" id="editBizAuthCancelBtn" style="background:#95a5a6;flex:1;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="addClientModal" class="modal"><div class="modal-content">
+<h3>➕ Add Client</h3>
+<div id="addClientError" class="error-msg"></div>
+<div class="input-group"><label>Name *</label><input type="text" id="newClientName" /></div>
+<div class="input-group"><label>Phone *</label><input type="tel" id="newClientPhone" /></div>
+<div class="input-group"><label>Address</label><input type="text" id="newClientAddress" /></div>
+<div class="input-group"><label>City *</label><select id="newClientCitySelect"><option value="">Select city...</option></select></div>
+<div class="input-group"><label>Country</label><select id="newClientCountrySelect"></select></div>
+<div class="action-buttons-row"><button class="action-btn" id="saveClientBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
+</div></div>
+
+<div id="editAccountModal" class="modal"><div class="modal-content">
+<h3>✏️ Edit Account</h3>
+<div id="editAccountError" class="error-msg"></div>
+<div class="input-group"><label>Name *</label><input type="text" id="editAccountName" /></div>
+<div class="input-group"><label>Phone *</label><input type="tel" id="editAccountPhone" /></div>
+<div class="input-group"><label>Address</label><input type="text" id="editAccountAddress" /></div>
+<div class="input-group"><label>City *</label><div class="city-input-row"><select id="editAccountCitySelect"><option value="">Select city...</option></select><span class="or-text">OR</span><input type="text" id="editAccountCityOther" /></div></div>
+<div class="input-group"><label>Country</label><select id="editAccountCountry"></select></div>
+<div class="action-buttons-row"><button class="action-btn" id="saveEditAccountBtn">Save</button><button class="action-btn close-modal">Cancel</button></div>
+</div></div>
 
 <input type="file" id="avatarUploadInput" accept="image/*" class="hidden-input" />
 
-<script src="script.js?v=20251215"></script>
+<div id="callModal" class="modal" style="display:none;">
+  <div style="position:fixed;inset:0;display:flex;flex-direction:column;background:#0a1a24;">
+    <div style="padding:12px 18px;display:flex;justify-content:space-between;align-items:center;color:#fff;background:rgba(0,0,0,.45);font-size:.85rem;">
+      <div id="callStatus" style="font-weight:700;">Calling...</div>
+      <div id="callTimer" style="font-family:'Courier New',monospace;color:#ffd966;font-weight:700;"></div>
+    </div>
+    <div id="callVideos" style="flex:1;display:grid;gap:6px;padding:6px;"></div>
+    <div style="padding:14px;display:flex;justify-content:center;gap:16px;background:rgba(0,0,0,.45);">
+      <button id="callMuteBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#2c7da0;color:#fff;font-size:1.5rem;cursor:pointer;">🎤</button>
+      <button id="callCamBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#2c7da0;color:#fff;font-size:1.5rem;cursor:pointer;">📹</button>
+      <button id="callEndBtn" style="width:58px;height:58px;border-radius:50%;border:none;background:#e74c3c;color:#fff;font-size:1.5rem;cursor:pointer;">📵</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
 </body>
 </html>
